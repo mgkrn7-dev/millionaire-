@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="SIY5tT-pom1BTonHtpVEG0VTZVNZZTZ9S7Vic32pShA" />
+  <title>لعبة سر المليونير</title>
+  <meta name="description" content="لعبة سر المليونير — لعبة جماعية تفاعلية بدون حكم بشري! اكتشف المليونير السري، نفذ المهام، وشارك في تحديات غرفة الجوائز والتصويت السري.">
+  <meta name="keywords" content="لعبة سر المليونير, سر المليون دولار, لعبة جماعية, العاب عائلية">
+  <meta property="og:title" content="لعبة سر المليونير">
+  <meta property="og:description" content="لعبة جماعية تفاعلية بدون حكم بشري — اكتشف المليونير السري!">
+  <meta property="og:type" content="website">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+    :root {
+      --bg-deep: #04150f;
+      --bg-card: rgba(11, 41, 30, 0.86);
+      --gold: #eab308;
+      --gold-light: #fde047;
+    }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #0c3b2b 0%, #04150f 65%, #020a07 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde047 0%, #eab308 45%, #b45309 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fef08a 0%, #eab308 55%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(234, 179, 8, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+      color: #04150f;
+      font-weight: 800;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 6px 20px rgba(234, 179, 8, 0.3);
+    }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(234, 179, 8, 0.45); }
+    .btn-gold:active { transform: translateY(1px); }
+    .pulse-ring {
+      animation: pulseRing 2.2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(234, 179, 8, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-emerald-950">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-amber-500/20 bg-[#03110c]/90 backdrop-blur-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center shadow-lg shrink-0">
+          <svg width="20" height="20" class="w-5 h-5 text-emerald-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold gold-text leading-tight">سر المليون دولار</h1>
+          <p id="headerSubtitle" class="text-[11px] text-emerald-200/70">المضيف الآلي — قصر ستاغ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="roomBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-900/80 border border-amber-400/30 text-amber-300">
+          غرفة #STAG-2026
+        </span>
+        <button id="btnRules" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-500/30 text-emerald-100 transition">
+          القواعد
+        </button>
+        <button id="btnMute" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-500/30 text-amber-300 transition" title="كتم / تشغيل الصوت">
+          الصوت: شغال
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main id="appStage" class="max-w-3xl mx-auto px-4 py-6 pb-16"></main>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl bg-amber-400 text-emerald-950 font-bold text-sm shadow-2xl border border-amber-200"></div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-6 max-h-[85vh] overflow-y-auto fade-in">
+      <div class="flex items-center justify-between border-b border-amber-500/20 pb-3 mb-4">
+        <h2 class="text-xl font-extrabold gold-text">كيف تلعب (اللعبة هي الحكم)</h2>
+        <button id="btnCloseRules" type="button" class="w-8 h-8 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-emerald-100/90 leading-relaxed">
+        <p><strong class="text-amber-300">1. التجهيز السري:</strong> الكل يلعب بدون حكم! كل لاعب يكتب حقائقه الشخصية ورمزيته سراً، ثم توزع اللعبة الحقائب تلقائياً (مليونير سري، حامل الدليل الأول، وضيوف عاديين).</p>
+        <p><strong class="text-amber-300">2. غرفة الجوائز:</strong> تتنافسون في تحدٍ سريع بمؤقت اللعبة، والفائز يدخل غرفة الجوائز ليقرأ تلميحاً حقيقياً عن المليونير، وله حرية الصدق أو الكذب!</p>
+        <p><strong class="text-amber-300">3. المهمة السرية وعشاء الإقصاء:</strong> أثناء التصويت السري، يبلغ المليونير اللعبة سراً هل نجح في مهمته أم فشل، فتمنحه اللعبة قوة أو تطبق عليه عقوبة تلقائياً دون كشف هويته.</p>
+        <p><strong class="text-amber-300">4. النهائي والقدرات:</strong> لا توجد حصانة تلقائية من التصويت؛ الحصانة تأتي فقط من البطاقة الخاصة النادرة في غرفة الجوائز. وعند آخر 3 لاعبين، يمر كل متأهل سراً لتبديل حقيبته أو حقيبة أي لاعبين آخرين (والفائز بالتحدي الأخير يحصل على ميزة اللعب أخيراً) قبل الكشف الكبير!</p>
+      </div>
+      <button id="btnCloseRulesBottom" type="button" class="w-full mt-5 py-2.5 rounded-xl btn-gold text-sm">فهمت، لنبدأ!</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Sound Engine (Web Audio API — zero external audio files)
+    // =========================================================================
+    const Sound = {
+      ctx: null,
+      muted: false,
+      ensure() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      play(freq, dur = 0.14, type = 'sine', vol = 0.12) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      },
+      click() { this.play(520, 0.07, 'triangle', 0.08); },
+      reveal() {
+        this.play(392, 0.12, 'sine', 0.1);
+        setTimeout(() => this.play(523.25, 0.18, 'sine', 0.12), 90);
+      },
+      danger() {
+        this.play(196, 0.22, 'sawtooth', 0.09);
+        setTimeout(() => this.play(155.56, 0.3, 'sawtooth', 0.09), 150);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => this.play(f, 0.28, 'triangle', 0.13), idx * 110);
+        });
+      },
+      tensionInterval: null,
+      tensionNodes: [],
+      tensionStep: 0,
+      playClockTick(ctx, intense) {
+        const len = Math.floor(ctx.sampleRate * 0.035);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.18));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(intense ? 2600 : 1900, ctx.currentTime);
+        bp.Q.setValueAtTime(3.2, ctx.currentTime);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(intense ? 0.11 : 0.06, ctx.currentTime);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ctx.destination);
+        src.start();
+      },
+      playTimpaniThump(ctx, intense) {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(92, now);
+        osc.frequency.exponentialRampToValueAtTime(41, now + 0.28);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(140, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(intense ? 0.28 : 0.19, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.48);
+      },
+      startTension() {
+        this.stopTension();
+        if (this.muted) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+
+        // Warm cinematic dark string/pad drone (D minor suspense)
+        const now = ctx.currentTime;
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, now);
+        masterGain.gain.linearRampToValueAtTime(0.085, now + 1.8);
+
+        const padFilter = ctx.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.setValueAtTime(280, now);
+        padFilter.Q.setValueAtTime(1.4, now);
+
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.setValueAtTime(0.14, now);
+        lfoGain.gain.setValueAtTime(110, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(padFilter.frequency);
+        lfo.start(now);
+
+        padFilter.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        const droneFreqs = [73.42, 73.7, 110.0, 146.83, 174.61]; // D2, detuned D2, A2, D3, F3
+        const oscs = droneFreqs.map((f, idx) => {
+          const o = ctx.createOscillator();
+          o.type = idx < 2 ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(f, now);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(idx < 2 ? 0.22 : 0.16, now);
+          o.connect(g);
+          g.connect(padFilter);
+          o.start(now);
+          return o;
+        });
+
+        this.tensionNodes = [masterGain, padFilter, lfo, lfoGain, ...oscs];
+        this.tensionStep = 0;
+
+        const beat = () => {
+          if (this.muted) return;
+          const intense = typeof state !== 'undefined' && state.timerSeconds <= 60;
+          const step = this.tensionStep++;
+          this.playClockTick(ctx, intense);
+          if (step % 2 === 0 || intense) {
+            this.playTimpaniThump(ctx, intense);
+          }
+        };
+        beat();
+        this.tensionInterval = setInterval(beat, 1000);
+      },
+      stopTension() {
+        if (this.tensionInterval) {
+          clearInterval(this.tensionInterval);
+          this.tensionInterval = null;
+        }
+        if (this.tensionNodes && this.tensionNodes.length) {
+          this.tensionNodes.forEach(node => {
+            try { if (typeof node.stop === 'function') node.stop(); } catch (e) {}
+            try { node.disconnect(); } catch (e) {}
+          });
+          this.tensionNodes = [];
+        }
+      },
+      endDiscussionChime() {
+        this.stopTension();
+        if (!this.muted) {
+          const ctx = this.ensure();
+          if (ctx) {
+            this.playTimpaniThump(ctx, true);
+            setTimeout(() => this.play(110, 1.1, 'triangle', 0.12), 80);
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // Game Decks (Agendas, Challenges, Powers, Penalties)
+    // =========================================================================
+    const AGENDAS = [
+      { id: 1, title: 'الكلمة السحرية', desc: 'اجعل لاعبين اثنين يقولان كلمة «مستحيل» في جملة طبيعية أثناء النقاش.' },
+      { id: 2, title: 'التصفيق العفوي', desc: 'صفّق بحماس فجأة على كلام أحد اللاعبين واجعل لاعباً آخر يصفق معك أو يضحك.' },
+      { id: 3, title: 'المديح المبالغ فيه', desc: 'امدح شيئاً يخص 3 لاعبين مختلفين (ساعة، ذكاء، أسلوب كلام) بوضوح أمام الطاولة.' },
+      { id: 4, title: 'ذكر المدن', desc: 'اذكر أسماء 4 دول أو مدن مختلفة في كلامك بشكل طبيعي دون أن يطلب منك أحد ذلك.' },
+      { id: 5, title: 'الاختيار الغريب', desc: 'اسأل 3 لاعبين سؤالاً ثنائياً غريباً (مثل: «تفضل تختفي ولا تطير؟») واحصل على إجابة.' },
+      { id: 6, title: 'تأييد المشتبه به', desc: 'دافع عن أكثر لاعب متهم على الطاولة وأقنع شخصاً واحداً على الأقل ببراءته.' },
+      { id: 7, title: 'التثاؤب المعدي', desc: 'تثاءب بوضوح 3 مرات واجعل لاعباً واحداً على الأقل يتثاءب أو يعلق على تعبك.' },
+      { id: 8, title: 'تقليد الحركة', desc: 'قلّد وضعية جلوس أو حركة يد لاعب آخر لمدة دقيقة كاملة أمام الجميع.' },
+      { id: 9, title: 'طلب الماء', desc: 'اجعل لاعباً آخر يناولك كوب ماء أو منديلاً أو أي غرض من الطاولة بمبادرة منه.' },
+      { id: 10, title: 'العدّ العكسي', desc: 'اذكر الرقم 3، ثم 2، ثم 1 في ثلاث جمل متفرقة ومقنعة أثناء وقت النقاش.' },
+      { id: 11, title: 'إشعال الشك', desc: 'وجّه اتهاماً مباشراً وهادئاً للاعب بريء واجعل لاعباً آخر يوافقك الرأي.' },
+      { id: 12, title: 'الضحكة الجماعية', desc: 'أضحك 3 لاعبين في وقت واحد بنكتة أو تعليق عابر أثناء الجلسة.' },
+      { id: 13, title: 'أغنية في الكلام', desc: 'أدخل جملة من 3 أغانٍ أو أمثال شعبية مشهورة في حديثك دون أن يلاحظ أحد.' },
+      { id: 14, title: 'شبيه المشاهير', desc: 'شبّه 3 لاعبين مختلفين بشخصيات مشهورة أو كرتونية قبل بدء التصويت.' },
+      { id: 15, title: 'هل تصدقني؟', desc: 'اسأل 3 لاعبين سؤال «هل تصدقني؟» واجعل اثنين منهم يقولان «لا» أو يضحكان.' },
+      { id: 16, title: 'الضربة الخماسية الضائعة', desc: 'حاول مصافحة أو ضرب كف لاعبين اثنين وتعمد أن تخطئها وتضيعها بطريقة عفوية.' },
+      { id: 17, title: 'نصيحة غير مطلوبة', desc: 'أعطِ نصيحة عشوائية للاعبين اثنين أثناء النقاش دون أن يسألك أحد.' },
+      { id: 18, title: 'كلمة السر «بصراحة»', desc: 'استخدم كلمة «بصراحة» 4 مرات في جمل متفرقة ومقنعة قبل بدء التصويت.' },
+      { id: 19, title: 'تحويل الدفة', desc: 'عندما يشتد الشك حول لاعب، حوّل النقاش نحو لاعب هادئ واجعل شخصاً يوافقك.' },
+      { id: 20, title: 'العدّ على الأصابع', desc: 'اشرح وجهة نظرك وأنت تعدّ النقاط على أصابع يديك أمام الجميع مرتين.' },
+      { id: 21, title: 'النظرة الحادة', desc: 'حدّق في عيني لاعب واحد بصمت لمدة 10 ثوانٍ حتى يسألك: «وش فيك؟».' },
+      { id: 22, title: 'الهمس المريب', desc: 'اهمِس في أذن اللاعب الجالس بجانبك بجملة عادية جداً لتوهم البقية بوجود تحالف.' },
+      { id: 23, title: 'سؤال الوقت', desc: 'اسأل عن الساعة أو الوقت مرتين خلال النقاش واجعل شخصاً يرد عليك بالوقت.' },
+      { id: 24, title: 'تكرار آخر كلمة', desc: 'كرر آخر كلمة يقولها لاعبان مختلفان في جملتك التالية دون أن ينتبها.' },
+      { id: 25, title: 'تغيير المكان', desc: 'قم من مكانك بحجة عادية واجلس في مقعد مختلف أو بدّل مكانك مع أحد.' },
+      { id: 26, title: 'الاعتراف الوهمي', desc: 'قل جملة «تخيلوا أطلع أنا المليونير!» بصوت جدي ثم اضحك مباشرة.' },
+      { id: 27, title: 'ذكر الألوان', desc: 'اذكر أسماء 4 ألوان مختلفة في كلامك أثناء الدفاع عن نفسك أو اتهام غيرك.' },
+      { id: 28, title: 'التشابه الغريب', desc: 'اقنع لاعبين اثنين أنهما يتصرفان بنفس الطريقة تماماً في هذه الجولة.' },
+      { id: 29, title: 'السؤال المعاكس', desc: 'كلما سألك أحد سؤالاً، أجب بسؤال آخر بدلاً من الإجابة المباشرة 3 مرات.' },
+      { id: 30, title: 'تسمية الحيوانات', desc: 'أدخل أسماء 3 حيوانات مختلفة في تشبيهاتك أثناء النقاش بشكل طبيعي.' },
+      { id: 31, title: 'الوقوف المفاجئ', desc: 'قف فجأة أثناء النقاش بحجة الحماس أو الشرح ثم اجلس وكأن شيئاً لم يكن.' },
+      { id: 32, title: 'تأييد الغالبية', desc: 'غيّر رأيك واتهامك 3 مرات في نفس الجولة لتوافق رأي الشخص المتكلم.' },
+      { id: 33, title: 'الرقم المفضل', desc: 'اذكر الرقم 7 ثلاث مرات في سياقات مختلفة (7 دقائق، 7 أسباب، 70%).' },
+      { id: 34, title: 'القسم الدرامي', desc: 'اقسم ببراءتك بطريقة مسرحية مبالغ فيها واجعل لاعباً يشك فيك بسبب ذلك.' },
+      { id: 35, title: 'تحية ملكية', desc: 'انحنِ أو وجّه تحية رسمية للاعبين اثنين كلما تكلما في النقاش.' },
+      { id: 36, title: 'اختبار الذاكرة', desc: 'اسأل لاعبين اثنين عن لون شيء يخصهما دون أن ينظرا إليه.' },
+      { id: 37, title: 'السكوت الطويل', desc: 'التزم الصمت التام لمدة 45 ثانية متواصلة حتى يلاحظ أحدهم هدوءك.' },
+      { id: 38, title: 'الضحكة الصامتة', desc: 'ابتسم ابتسامة غامضة كلما اتُهم لاعب بريء حتى يسألك أحد: «ليش تبتسم؟».' },
+      { id: 39, title: 'ذكر الفواكه', desc: 'أدخل اسم فاكهتين أو أكلتين في حديثك بشكل عفوي دون سبب واضح.' },
+      { id: 40, title: 'الاتهام بالخطأ', desc: 'وجّه اتهاماً للاعب وناده باسم لاعب آخر عن قصد، واعتذر فوراً.' },
+      { id: 41, title: 'عقد الذراعين', desc: 'اجعل لاعبين اثنين يعقدان ذراعيهما مثلك بتقليد غير مباشر أثناء الحديث.' },
+      { id: 42, title: 'التفكير بصوت عالٍ', desc: 'قل عبارة «لحظة خلوني أرتب أفكاري» 3 مرات قبل التصويت.' },
+      { id: 43, title: 'دور المحقق', desc: 'اطلب من 3 لاعبين أن يشرحوا أين كانوا ينظرون وقت توزيع الحقائب.' },
+      { id: 44, title: 'الحلف بالصداقة', desc: 'قل للاعبين اثنين: «أنا وأنت في نفس الفريق» واجعل أحدهما يوافقك.' },
+      { id: 45, title: 'ذكر الفصول', desc: 'تحدث عن الجو أو الصيف والشتاء في جملتين مختلفتين وسط النقاش.' },
+      { id: 46, title: 'اللغة الأجنبية', desc: 'استخدم 4 كلمات إنجليزية مختلفة وسط كلامك العربي بشكل طبيعي.' },
+      { id: 47, title: 'الاعتراض السريع', desc: 'قاطع بداية كلام لاعبين اثنين بكلمة «لا أبداً!» ثم اسمعهما للنهاية.' },
+      { id: 48, title: 'التصويت المبكر', desc: 'أعلن بصوت عالٍ عن اسمين تشك فيهما ثم اسأل البقية: «من توافقوني؟».' },
+      { id: 49, title: 'تمثيل الحيرة', desc: 'ضع يدك على ذقنك أو رأسك لمدة 30 ثانية وقل: «الموضوع معقد جداً».' },
+      { id: 50, title: 'الإشارة باليد', desc: 'أشِر بسبابتك نحو 4 لاعبين مختلفين أثناء حديثك دون أن تغضب أحداً.' },
+      { id: 51, title: 'قصة قصيرة', desc: 'احكِ موقفاً قصيراً من 10 ثوانٍ لا علاقة له باللعبة واربطه بالاتهام.' },
+      { id: 52, title: 'التأكيد بكلمة «أكيد»', desc: 'اجعل لاعبين اثنين يقولان كلمة «أكيد» أو «طبعاً» رداً على سؤالك.' },
+      { id: 53, title: 'التقرب من الكل', desc: 'وافق كل من يتكلم بكلمة «صح كلامك» 4 مرات متتالية.' },
+      { id: 54, title: 'العدّ المقلوب', desc: 'رتّب قائمة المشتبه بهم من الأقل شكاً إلى الأكثر شكاً أمام الجميع.' },
+      { id: 55, title: 'تحدي النظارات أو الساعات', desc: 'علّق على شيء يرتديه لاعبان مختلفان (نظارة، خاتم، حذاء، جاكيت).' },
+      { id: 56, title: 'تبديل الكلمات', desc: 'استبدل كلمة «نعم» بكلمة «بالتأكيد» 3 مرات متتالية في ردودك دون أن ينتبه أحد.' },
+      { id: 57, title: 'الاستغراب المبالغ', desc: 'ارفع حاجبيك وقل «معقولة؟!» 3 مرات على كلام لاعبين مختلفين.' },
+      { id: 58, title: 'الضرب الخفيف على الطاولة', desc: 'اطرق الطاولة بإصبعك مرتين كلما سمعت اسماً متهماً (3 مرات إجمالاً).' },
+      { id: 59, title: 'التحدي بالكلام', desc: 'استخدم عبارة «أراهنك» مع لاعبين اثنين أثناء النقاش.' },
+      { id: 60, title: 'السؤال عن الحقيبة', desc: 'اسأل 3 لاعبين: «لو معك المليون، كيف بتتصرف الحين؟».' },
+      { id: 61, title: 'المدح العكسي', desc: 'قل للاعب متهم: «تمثيلك ممتاز بس ما يمشي علينا».' },
+      { id: 62, title: 'ترديد اسم لاعب', desc: 'اذكر اسم لاعب معين 5 مرات في جمل مختلفة خلال الجولة.' },
+      { id: 63, title: 'طلب الصمت', desc: 'قل «اسمعوا اسمعوا!» وأسكت الطاولة ثم قل فكرة بسيطة جداً.' },
+      { id: 64, title: 'الحماس الكاذب', desc: 'قل للاعب: «أحس إنك قربت تكشفه!» لتشجيعه على اتهام شخص بريء.' },
+      { id: 65, title: 'ذكر العائلة', desc: 'اذكر كلمة «أخوي» أو «أهلي» أو «البيت» في جملة عابرة أثناء اللعب.' },
+      { id: 66, title: 'التنهيدة العميقة', desc: 'تنهد بصوت مسموع مرتين عندما يتهمك أحدهم لتبدو مظلوماً.' },
+      { id: 67, title: 'تغيير نبرة الصوت', desc: 'تحدث بصوت منخفض وهادئ جداً لمدة دقيقة كاملة أثناء النقاش.' },
+      { id: 68, title: 'اقتراح تصويت جماعي', desc: 'اقترح على الطاولة التصويت جميعاً ضد لاعب واحد وحاول إقناع اثنين.' },
+      { id: 69, title: 'استخدام كلمة «ببساطة»', desc: 'ابدأ كلامك بكلمة «ببساطة» أو «الموضوع واضح» 3 مرات.' },
+      { id: 70, title: 'التشكيك الذكي', desc: 'اقنع لاعباً واحداً على الأقل أن أكثر شخص هادئ على الطاولة يخفي شيئاً.' },
+      { id: 71, title: 'الابتسامة السريعة', desc: 'اضحك ضحكة قصيرة كلما نُطق اسمك ثم عُد لملامح الجدية فوراً.' },
+      { id: 72, title: 'سؤال عن الطعام', desc: 'اسأل لاعباً بشكل عابر عن قهوته أو أكله المفضل وسط التوتر.' },
+      { id: 73, title: 'حماية الصديق', desc: 'قل للاعب: «أنا بدافع عنك هالجولة بس بشرط ما تصوت ضدي».' },
+      { id: 74, title: 'الرقم 100%', desc: 'قل عبارة «أنا متأكد 100%» مع الإشارة إلى لاعب غيرك.' },
+      { id: 75, title: 'ترتيب الأغراض', desc: 'رتّب الأكواب أو الأوراق أو الجوال أمامك ببطء وهدوء أثناء استجوابك.' },
+      { id: 76, title: 'الاعتذار المسبق', desc: 'قل للاعبين اثنين: «آسف مقدماً لو صوتي جاك بالغلط».' },
+      { id: 77, title: 'تحليل لغة الجسد', desc: 'علّق على حركة يد أو جلوس لاعب وقل: «هالحركة تسويها لما تتوتر».' },
+      { id: 78, title: 'الكلمة الأخيرة', desc: 'تأكد أنك آخر من يتكلم قبل بدء التصويت أو قبل إغلاق النقاش.' },
+      { id: 79, title: 'الجمع بين اسمين', desc: 'اقنع الطاولة أن المليونير مستحيل يخرج عن لاعبين اثنين تحددهما.' },
+      { id: 80, title: 'القرار الحاسم', desc: 'أعلن أنك حسمت تصويتك قبل انتهاء النقاش بدقيقة ولا تكشف لمن.' }
+    ];
+
+    const CHALLENGES = [
+      { id: 1, title: 'ممنوع حرف الراء', desc: 'يتحدث اللاعبون لمدة 60 ثانية في سالفة سريعة مع منع استخدام حرف «الراء»؛ من ينطقه يخرج فوراً.', sec: 60 },
+      { id: 2, title: 'ممنوع حرف الميم', desc: 'نقاش سريع على الطاولة لمدة 60 ثانية مع منع نطق أي كلمة فيها حرف «الميم»؛ من يخطئ يخرج!', sec: 60 },
+      { id: 3, title: 'ممنوع حرف السين', desc: 'يتبادل اللاعبون الأسئلة والأجوبة لمدة 60 ثانية دون استخدام حرف «السين» نهائياً.', sec: 60 },
+      { id: 4, title: 'سلسلة الكلمات', desc: 'تحدٍ سريع وأنتم جالسون: كل لاعب يقول كلمة تبدأ بآخر حرف من كلمة اللاعب السابق في أقل من 3 ثوانٍ.', sec: 60 },
+      { id: 5, title: 'تخمين الـ 30 ثانية', desc: 'يغمض الجميع أعينهم عند بدء المؤقت، ومن يفتح عينه أو يرفع يده أقرب لـ 30 ثانية يفوز!', sec: 35 },
+      { id: 6, title: 'ممنوع نعم ولا', desc: 'أسئلة سريعة متبادلة لمدة 45 ثانية؛ من ينطق كلمة «نعم» أو «لا» أو «إيه» يخسر فوراً.', sec: 45 },
+      { id: 7, title: 'لا تضحك أبداً', desc: 'يحاول نصف الطاولة إضحاك النصف الآخر بالكلام فقط خلال دقيقة؛ آخر من يبتسم يفوز.', sec: 60 },
+      { id: 8, title: 'العدّ الجماعي', desc: 'على الجميع العدّ من 1 إلى 15 بترتيب عشوائي دون أن يتكلم شخصان في نفس اللحظة!', sec: 60 },
+      { id: 9, title: 'صف الكلمة دون نطقها', desc: 'يختار لاعب كلمة سرية في باله ويصفها للبقية دون ذكرها أو ذكر مشتقاتها؛ أسرع من يخمن يفوز.', sec: 60 },
+      { id: 10, title: 'تحدي النظرة', desc: 'تحديق مباشر في الجولات الثنائية؛ من يرمش أو يضحك أولاً يخرج، والناجي الأخير يفوز.', sec: 60 },
+      { id: 11, title: 'بدون كلمة «أنا»', desc: 'تحدثوا في موضوع عشوائي لمدة 60 ثانية؛ يُمنع على أي لاعب قول كلمة «أنا» أو «لي»!', sec: 60 },
+      { id: 12, title: 'حقيقة أم تأليف', desc: 'يروي المتنافسون موقفاً غريباً، ومن ينجح في إقناع البقية بتأليفه أو خداعهم يفوز.', sec: 90 },
+      { id: 13, title: 'فئة في 3 ثوانٍ', desc: 'اختر فئة (دول، أكلات، سيارات)؛ كل لاعب يذكر اسماً جديداً في أقل من 3 ثوانٍ دون تكرار.', sec: 60 },
+      { id: 14, title: 'القصة بكلمة واحدة', desc: 'تبنون قصة مترابطة وكل لاعب يضيف كلمة واحدة فقط بدوره؛ من يتردد أو يفسد المعنى يخرج.', sec: 60 },
+      { id: 15, title: 'استبدال الرقم 3', desc: 'عدّوا بالتناوب من 1 إلى 40، وأي رقم فيه 3 أو من مضاعفات 3 تستبدلونه بكلمة «مليون»!', sec: 60 },
+      { id: 16, title: 'إجابة عكسية', desc: 'يُطرح على كل لاعب سؤال سريع ويجب أن يجيب بعكس الحقيقة فوراً خلال ثانيتين!', sec: 45 },
+      { id: 17, title: 'تحدي الأمثال', desc: 'يبدأ لاعب بنصف مثل شعبي أو حكمة، وأسرع من يكمله بشكل صحيح يأخذ النقطة.', sec: 60 },
+      { id: 18, title: 'كلمة السر المخفية', desc: 'يتفق لاعبان على كلمة سرية ويدخلانها في حديث عادي، والبقية يحاولون كشف الكلمة قبل انتهاء الوقت.', sec: 60 },
+      { id: 19, title: 'خمس أشياء في 10 ثوانٍ', desc: 'كل لاعب يُسأل «اذكر 5 أشياء في المطبخ/السفر/المطار» وعليه إنهاؤها قبل انتهاء 10 ثوانٍ.', sec: 60 },
+      { id: 20, title: 'من هو؟ (تخمين صامت)', desc: 'يفكر لاعب في شخصية مشهورة ويجيب بـ«إيه» أو «لا» فقط على أسئلة البقية؛ من يخمنها يفوز.', sec: 75 },
+      { id: 21, title: 'ممنوع الإشارة باليد', desc: 'ناقشوا موضوعاً حماسياً لمدة 60 ثانية مع وضع الأيدي خلف الظهر؛ من يحرك يده يخرج فوراً.', sec: 60 },
+      { id: 22, title: 'آخر حرف', desc: 'يقول اللاعب الأول جملة، وعلى التالي أن يبدأ جملته بآخر حرف انتهت به جملة السابق دون توقف.', sec: 60 },
+      { id: 23, title: 'ممنوع حرف الألف', desc: 'حديث سريع لمدة 60 ثانية مع منع نطق أي كلمة تبدأ بحرف «الألف»؛ من يخطئ يخرج فوراً.', sec: 60 },
+      { id: 24, title: 'ممنوع التبرير', desc: 'ناقشوا أي موضوع لمدة 60 ثانية مع منع استخدام كلمات «لأن» أو «بسبب» أو «عشان».', sec: 60 },
+      { id: 25, title: 'ممنوع ذكر الأسماء', desc: 'تحدثوا عن اللعبة لمدة 60 ثانية دون نطق اسم أي لاعب جالس على الطاولة!', sec: 60 },
+      { id: 26, title: 'سؤال في سؤال', desc: 'حوار سريع وأنتم جالسون: يُمنع الإجابة نهائياً، كل رد يجب أن يكون سؤالاً جديداً خلال 3 ثوانٍ!', sec: 60 },
+      { id: 27, title: 'تخمين الرقم السري', desc: 'يكتب أحدهم رقماً من 1 إلى 30 سراً، وأقرب لاعب يخمنه في أسرع وقت يفوز!', sec: 45 },
+      { id: 28, title: 'أسرع 3 كلمات', desc: 'تُطرح فئة مفاجئة، وأسرع لاعب يذكر 3 أمثلة صحيحة قبل غيره يأخذ النقطة.', sec: 45 },
+      { id: 30, title: 'معلومات عامة سريعة', desc: 'أسئلة ثقافية سريعة متبادلة على الطاولة؛ آخر لاعب يصمد دون إجابة خاطئة يفوز.', sec: 60 }
+    ];
+
+    const EASY_AGENDAS = [
+      { id: 101, title: 'مهمة سهلة: كلمة «تمام»', desc: 'قل كلمة «تمام» 3 مرات بشكل طبيعي أثناء النقاش.' },
+      { id: 102, title: 'مهمة سهلة: رشفة ماء', desc: 'اشرب رشفة ماء أو قهوة أمام الجميع أثناء حديثك.' },
+      { id: 103, title: 'مهمة سهلة: سؤال الوقت', desc: 'اسأل عن الوقت أو كم باقي على التصويت مرة واحدة.' },
+      { id: 104, title: 'مهمة سهلة: كلمة «بصراحة»', desc: 'قل كلمة «بصراحة» مرتين فقط في كلامك قبل التصويت.' },
+      { id: 105, title: 'مهمة سهلة: الموافقة', desc: 'وافق على رأي أي لاعب بقولك «صح كلامك» مرتين.' }
+    ];
+
+    const POWERS = [
+      { id: 'killer_card', title: '41: الطلقة القاتلة', desc: 'اختر لاعباً الآن ليتم إقصاؤه وإخراجه من اللعبة فوراً مع نهاية هذا التصويت!', needsTarget: true },
+      { id: 'transfer_million', title: '42: نقل المليون', desc: 'بعد نجاتك من التصويت، تُنقل حقيبة المليون سراً إلى اللاعب الذي تختاره!', needsTarget: true },
+      { id: 'shield', title: '43: درع الحصانة', desc: 'تُلغى جميع الأصوات الموجهة ضدك في هذا التصويت تماماً.' },
+      { id: 'double_vote', title: '44: الصوت المضاعف (×3)', desc: 'يُحسب صوتك في عشاء الإقصاء لهذه الجولة بـ 3 أصوات بدلاً من صوت واحد.' },
+      { id: 'block_clue_next', title: '45: تمويه الدليل', desc: 'تُمنع غرفة الجوائز من كشف حقيقة شخصية عنك في الجولة القادمة.' },
+      { id: 'transfer_two_votes', title: '46: تحويل التصويت', desc: 'اختر لاعباً ليُضاف عليه صوتان إضافيان (غير صوتك)، وإذا صوتت ضده أيضاً يصبح المجموع 3 أصوات!', needsTarget: true },
+      { id: 'cancel_trophy_next', title: '47: إلغاء غرفة الجوائز', desc: 'تُلغى غرفة الجوائز في الجولة القادمة بالكامل ولا يحصل أي لاعب على دليل جديد.' },
+      { id: 'silence_two_min', title: '49: الحق في الصمت', desc: 'يُحرم اللاعب الذي تختاره من حق الكلام أو الاتهام لمدة أول دقيقتين في النقاش القادم.', needsTarget: true },
+      { id: 'protect_player', title: '18: حماية لاعب', desc: 'اختر لاعباً سراً؛ إذا نال أعلى أصوات في هذا العشاء، يُلغى إقصاؤه ويخرج صاحب المركز الثاني بدلاً منه!', needsTarget: true },
+      { id: 'cancel_round', title: '20: إلغاء الإقصاء (جولة بيضاء)', desc: 'تُلغى نتيجة التصويت بالكامل في هذه الجولة ولا يخرج أي لاعب من الطاولة.' },
+      { id: 'penalty_shield', title: '21: درع النجاة من العقوبة', desc: 'تُحفظ هذه البطاقة لك: إذا فشلت في مهمة قادمة ستُلغى عقوبة الفشل تلقائياً!' },
+      { id: 'form_teams_next', title: '22: تشكيل الفرق', desc: 'في تحدي غرفة الجوائز القادم تتولى أنت تقسيم اللاعبين إلى فريقين.' },
+      { id: 'tie_king', title: '24: حسم التعادل', desc: 'اختر لاعباً الآن؛ إذا حدث تعادل في هذا التصويت يُقصى اللاعب الذي اخترته فوراً!', needsTarget: true },
+      { id: 'silent_target', title: 'تجميد صوت خصمك', desc: 'يُلغى صوت اللاعب الذي تصوت ضده عند فرز الأصوات دون أن يدري!' },
+      { id: 'block_inspect', title: 'حقيبة مموّهة', desc: 'إذا فُحص صندوقك في الجولة القادمة سيظهر أنه «فارغ» وكأنك ضيف عادي!' },
+      { id: 'immunity_next', title: 'حصانة الجولة القادمة', desc: 'إذا نجوت من هذا العشاء، تبدأ الجولة القادمة بحصانة تحميك من الخروج!' },
+      { id: 'revenge_vote', title: 'انعكاس الشك', desc: 'اختر لاعباً سراً؛ إذا صوّت ضدك في هذا العشاء ينقلب صوته ضد نفسه!', needsTarget: true },
+      { id: 'short_discussion', title: 'ضغط الوقت', desc: 'ينقص وقت النقاش الذي بعد التحدي في الجولة القادمة إلى دقيقتين ونصف بدلاً من 5 دقائق!' },
+      { id: 'hide_vote_counts', title: 'صندوق أصوات صامت', desc: 'تُخفى تفاصيل عدد الأصوات في نتائج هذه الجولة ويُعلن المقصى فقط!' },
+      { id: 'name_len_only', title: 'حرق التلميح القادم', desc: 'في غرفة الجوائز القادمة لا يظهر أي دليل عن حقائقك، يظهر عدد أحرف الاسم فقط!' }
+    ];
+
+    const PENALTIES = [
+      { id: 'extra_two', title: '51: الأصوات العكسية', desc: 'يُضاف صوتان تلقائيان ضدك في صندوق التصويت لهذا العشاء!' },
+      { id: 'exposed_fact', title: '52: الدليل المكشوف', desc: 'تُكشف حقيقة واضحة جداً من بطاقتك الشخصية للجميع علناً في النتائج!' },
+      { id: 'dead_vote', title: '53: صوت غير محسوب', desc: 'تُدلي بصوتك بشكل طبيعي حتى لا تنكشف، لكن اللعبة تلغيه عند فرز الأصوات.' },
+      { id: 'double_clue_next', title: '54: دليل مزدوج', desc: 'في الجولة القادمة يحصل الفائز بغرفة الجوائز على دليلين عنك بدلاً من دليل واحد.' },
+      { id: 'extra_three', title: '55: ثلاثة أصوات ضدك', desc: 'تُضاف 3 أصوات تلقائية ضدك في صندوق التصويت لهذه الجولة!' },
+      { id: 'expose_failed_agenda', title: '56: كشف المهمة الفاشلة', desc: 'يُعرض نص المهمة السرية التي فشلت فيها علناً أمام الجميع دون ذكر اسمك!' },
+      { id: 'three_suspects', title: '57: المشتبه بهم الثلاثة', desc: 'تُعلن اللعبة قائمة من 3 لاعبين (أنت أحدهم بالتأكيد) في نتائج الجولة!' },
+      { id: 'votes_on_mil_only', title: '58: الأصوات عليك فقط', desc: 'في هذا التصويت تُحتسب الأصوات التي تأتي ضدك فقط ولا تُحتسب أي أصوات على غيرك!' },
+      { id: 'double_trophy_choice', title: '59: خيار غرفة الجوائز المزدوج', desc: 'في غرفة الجوائز القادمة يختار الفائز بين سماع دليل عن المليونير أو فحص حقيبة أي لاعب!' },
+      { id: 'no_agenda_penalty_next', title: '60: حرمان المهمة وعقوبة تلقائية', desc: 'في الجولة القادمة لا تُعطى لك مهمة سرية، وتأخذ عقوبة فشل تلقائياً في نهايتها!' },
+      { id: 'cancel_and_one', title: 'إلغاء صوتك + صوت ضدك', desc: 'يُلغى صوتك عند الفرز ويُضاف صوت تلقائي واحد ضدك في الصندوق!' },
+      { id: 'double_first_against', title: 'مضاعفة أول صوت ضدك', desc: 'إذا صوّت ضدك لاعب واحد على الأقل، يُحسب أول صوت ضدك بصوتين!' },
+      { id: 'lose_tie_instant', title: 'خسارة التعادل فوراً', desc: 'إذا تعادلت في الأصوات مع أي لاعب في هذا العشاء، تُقصى فوراً دون إعادة!' },
+      { id: 'target_protected', title: 'تصويتك بلا أثر', desc: 'اللاعب الذي تصوت ضده محمي من صوتك في هذا التصويت (صوتك لا يُحسب).' },
+      { id: 'no_power_next', title: 'حظر القوة القادمة', desc: 'حتى لو نجحت في مهمتك بالجولة القادمة، لن تحصل على بطاقة قوة!' },
+      { id: 'reveal_name_len', title: 'كشف طول الاسم علناً', desc: 'يُعلن أمام الجميع في نتائج التصويت عدد أحرف اسم المليونير!' },
+      { id: 'expose_symbol', title: 'كشف الرمزية علناً', desc: 'تُعلن الرمزية التي كتبتها في بطاقتك الشخصية أمام الجميع في النتائج!' },
+      { id: 'reveal_who_mil_voted', title: 'فضح تصويتك', desc: 'يُعلن أمام الجميع في النتائج اسم اللاعب الذي صوّت ضده المليونير (دون ذكر اسمك)!' },
+      { id: 'extra_time_discussion', title: 'تمديد التحقيق (7 دقائق)', desc: 'يزيد وقت النقاش الذي بعد التحدي في الجولة القادمة إلى 7 دقائق بدلاً من 5 دقائق!' },
+      { id: 'expose_country', title: 'كشف البلد علناً', desc: 'يُعلن أمام الجميع في النتائج اسم البلد الذي كتبته في بطاقتك الشخصية!' }
+    ];
+
+    const GUEST_CARDS = [
+      { id: 'guest_immunity', title: 'بطاقة الحصانة من الخروج', desc: 'تحميك من الإقصاء تماماً في التصويت عند تفعيلها.' },
+      { id: 'guest_inspect', title: 'بطاقة فحص الصندوق', desc: 'تتيح لك فحص صندوق أي لاعب لتعرف هل هو المليونير أم لا.' },
+      { id: 'guest_cancel_power', title: 'بطاقة إلغاء قوة المليونير', desc: 'تُلغي مفعول بطاقة القوة التي فعّلها المليونير في هذه الجولة.' }
+    ];
+
+    const SAMPLE_FACTS = [
+      { symbol: 'كوب قهوة', country: 'اليابان', fear: 'المرتفعات', hobby: 'التصوير', weird: 'كسرت ذراعي وأنا صغير' },
+      { symbol: 'نجمة', country: 'تركيا', fear: 'العناكب', hobby: 'السباحة', weird: 'أنام والمكيف على أعلى درجة' },
+      { symbol: 'مفتاح', country: 'إيطاليا', fear: 'الظلام', hobby: 'الطبخ', weird: 'لا أحب الشوكولاتة أبداً' },
+      { symbol: 'ساعة', country: 'إسبانيا', fear: 'الطيران', hobby: 'الشطرنج', weird: 'أجيد الكتابة باليد اليسرى واليمنى' },
+      { symbol: 'هلال', country: 'سويسرا', fear: 'القطط', hobby: 'الرسم', weird: 'ولدت في يوم عاصف جداً' },
+      { symbol: 'موجة', country: 'تايلاند', fear: 'الأماكن الضيقة', hobby: 'الخط العربي', weird: 'أحفظ أرقام هواتف 10 أصدقاء غيباً' },
+      { symbol: 'بوصلة', country: 'النرويج', fear: 'الأفاعي', hobby: 'البرمجة', weird: 'لم أركب قطاراً في حياتي' },
+      { symbol: 'تاج', country: 'المغرب', fear: 'الزحام', hobby: 'القراءة', weird: 'أخاف من البالونات عند انفجارها' }
+    ];
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const state = {
+      screen: 'setup', // setup | facts_entry | reveal_bags | challenge | trophy_room | voting | round_results | final_challenge | final_swap | game_over
+      round: 1,
+      players: [
+        { id: 1, name: 'أحمد', alive: true, role: 'guest', immune: false, facts: null },
+        { id: 2, name: 'سارة', alive: true, role: 'guest', immune: false, facts: null },
+        { id: 3, name: 'خالد', alive: true, role: 'guest', immune: false, facts: null },
+        { id: 4, name: 'نورة', alive: true, role: 'guest', immune: false, facts: null },
+        { id: 5, name: 'فهد', alive: true, role: 'guest', immune: false, facts: null },
+        { id: 6, name: 'ليان', alive: true, role: 'guest', immune: false, facts: null }
+      ],
+      nextPlayerId: 7,
+      turnIdx: 0,
+      revealed: false,
+      currentAgenda: null,
+      agendaSuccess: null,
+      roundPower: null,
+      roundPenalty: null,
+      activePower: null,
+      activePenalty: null,
+      currentChallenge: null,
+      challengeWinners: [],
+      trophyWinnerId: null,
+      trophyOutcome: null, // 'inspect' | 'fact_clue' | 'team_clue' | 'special_card'
+      lastTrophyOutcome: null,
+      inspectedPlayerId: null,
+      specialCardAwardedInGame: false,
+      currentSpecialCard: null,
+      cancelMillionairePowerThisRound: false,
+      revoteRound: false,
+      revoteCandidates: [],
+      currentClueText: '',
+      usedClueKeys: {}, // playerId -> array of used clue keys
+      usedAgendaIds: [],
+      usedChallengeIds: [],
+      usedPowerIds: [],
+      usedPenaltyIds: [],
+      millionaireChangedAgendaOnce: false,
+      forceEasyAgendaNext: false,
+      blockFactClueNext: false,
+      cancelTrophyNextRound: false,
+      doubleClueNextRound: false,
+      doubleTrophyChoiceNextRound: false,
+      noAgendaPenaltyNextRound: false,
+      hasPenaltyShield: false,
+      disguiseBagNext: false,
+      grantImmunityNext: false,
+      noPowerNextRound: false,
+      nameLenOnlyNext: false,
+      nextDiscussionSec: 300,
+      powerTargetId: null,
+      hostNoticeNextRound: '',
+      pendingRevealVoters: null,
+      votes: {}, // voterId -> targetId
+      timerInterval: null,
+      timerSeconds: 60,
+      timerRunning: false,
+      lastRoundSummary: null,
+      finalSwapWinnerId: null,
+      finalSwapOrder: [],
+      finalWinner: null
+    };
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+    const stage = document.getElementById('appStage');
+    const toastBox = document.getElementById('toastBox');
+    let toastTimeout = null;
+
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toastBox.classList.add('hidden'), 2800);
+    }
+
+    function clearTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerRunning = false;
+      Sound.stopTension();
+    }
+
+    function alivePlayers() {
+      return state.players.filter(p => p.alive);
+    }
+
+    function getMillionaire() {
+      return state.players.find(p => p.alive && p.role === 'millionaire');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickClueForMillionaire(mil, includeTeamClue = false) {
+      if (!mil) return 'لا يوجد دليل متاح.';
+      const used = state.usedClueKeys[mil.id] || [];
+      const f = mil.facts || SAMPLE_FACTS[0];
+      const nameLen = mil.name.replace(/\s+/g, '').length;
+      const candidates = [
+        { key: 'symbol', text: `رمزية المليونير التي اختارها لنفسه هي: «${f.symbol}»` },
+        { key: 'country', text: `المليونير زار أو يتمنى زيارة: «${f.country}»` },
+        { key: 'fear', text: `المليونير يكره أو يخاف من: «${f.fear}»` },
+        { key: 'hobby', text: `من هوايات أو مواهب المليونير: «${f.hobby}»` },
+        { key: 'weird', text: `حقيقة غريبة عن المليونير: «${f.weird}»` },
+        { key: 'name_len', text: `اسم المليونير مكون من ${nameLen} أحرف.` }
+      ];
+
+      if (includeTeamClue && state.challengeWinners && state.challengeWinners.length > 0) {
+        const milWon = state.challengeWinners.includes(mil.id);
+        const losers = alivePlayers().filter(p => !state.challengeWinners.includes(p.id));
+        if (!milWon && losers.length > 0) {
+          candidates.push({
+            key: `team_lose_${state.round}`,
+            text: `المليونير هو أحد لاعبي الفريق الخاسر في التحدي الأخير (${losers.map(l => l.name).join('، ')}).`
+          });
+        } else {
+          const winners = alivePlayers().filter(p => state.challengeWinners.includes(p.id));
+          candidates.push({
+            key: `team_win_${state.round}`,
+            text: `المليونير كان ضمن الفائزين في التحدي الأخير (${winners.map(w => w.name).join('، ')}).`
+          });
+        }
+      }
+
+      const fresh = candidates.filter(c => !used.includes(c.key));
+      if (fresh.length > 0) {
+        const teamClue = fresh.find(c => c.key.startsWith('team_'));
+        const chosen = (teamClue && Math.random() < 0.55) ? teamClue : fresh[Math.floor(Math.random() * fresh.length)];
+        state.usedClueKeys[mil.id] = [...used, chosen.key];
+        return chosen.text;
+      }
+
+      const fallback = [
+        `اسم المليونير مكون من ${nameLen} أحرف.`,
+        `من حقائق المليونير: «${f.weird}».`,
+        `المليونير يكره أو يخاف من: «${f.fear}».`,
+        `إحدى حقائق المليونير تشير إلى: «${f.hobby}».`
+      ];
+      return fallback[Math.floor(Math.random() * fallback.length)];
+    }
+
+    function pickUniqueAgenda() {
+      let pool = AGENDAS.filter(a => !state.usedAgendaIds.includes(a.id));
+      if (pool.length === 0) {
+        state.usedAgendaIds = [];
+        pool = AGENDAS;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.usedAgendaIds.push(chosen.id);
+      return chosen;
+    }
+
+    function pickUniqueChallenge() {
+      let pool = CHALLENGES.filter(c => !state.usedChallengeIds.includes(c.id));
+      if (pool.length === 0) {
+        state.usedChallengeIds = [];
+        pool = CHALLENGES;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.usedChallengeIds.push(chosen.id);
+      return chosen;
+    }
+
+    function pickUniquePower() {
+      let pool = POWERS.filter(p => !state.usedPowerIds.includes(p.id));
+      if (pool.length === 0) {
+        state.usedPowerIds = [];
+        pool = POWERS;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.usedPowerIds.push(chosen.id);
+      return chosen;
+    }
+
+    function pickUniquePenalty() {
+      let pool = PENALTIES.filter(p => !state.usedPenaltyIds.includes(p.id));
+      if (pool.length === 0) {
+        state.usedPenaltyIds = [];
+        pool = PENALTIES;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.usedPenaltyIds.push(chosen.id);
+      return chosen;
+    }
+
+    function assignInitialRoles() {
+      const indices = shuffle(state.players.map((_, i) => i));
+      state.players.forEach(p => { p.role = 'guest'; p.alive = true; p.immune = false; });
+      state.players[indices[0]].role = 'millionaire';
+      state.players[indices[1]].role = 'clue_holder';
+      state.currentAgenda = pickUniqueAgenda();
+      state.roundPower = pickUniquePower();
+      state.roundPenalty = pickUniquePenalty();
+      state.currentClueText = pickClueForMillionaire(getMillionaire());
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // Screen Renderers
+    // =========================================================================
+    function render() {
+      clearTimer();
+      document.getElementById('headerSubtitle').textContent =
+        state.screen === 'setup' ? 'المضيف الآلي — قصر ستاغ' : `الجولة ${state.round} • الأحياء: ${alivePlayers().length}`;
+
+      if (state.screen === 'setup') renderSetup();
+      else if (state.screen === 'facts_entry') renderFactsEntry();
+      else if (state.screen === 'reveal_bags') renderRevealBags();
+      else if (state.screen === 'pre_challenge_discussion') renderDiscussion('pre_challenge');
+      else if (state.screen === 'challenge') renderChallenge();
+      else if (state.screen === 'pick_trophy_keeper') renderPickTrophyKeeper();
+      else if (state.screen === 'trophy_room') renderTrophyRoom();
+      else if (state.screen === 'discussion') renderDiscussion('pre_vote');
+      else if (state.screen === 'voting') renderVoting();
+      else if (state.screen === 'round_results') renderRoundResults();
+      else if (state.screen === 'final_challenge') renderFinalChallenge();
+      else if (state.screen === 'final_swap') renderFinalSwap();
+      else if (state.screen === 'game_over') renderGameOver();
+    }
+
+    function renderSetup() {
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-6">
+          <div class="text-center space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
+              غرفة اللعب الجماعية (تمرير الجهاز • بدون حكم بشري)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black gold-text">تجهيز غرفة قصر ستاغ</h2>
+            <p class="text-sm text-emerald-100/80">اللعبة ستدير كل شيء سراً: توزيع المليونير، المهام، الأدلة، والتصويت!</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-amber-200">اللاعبون (${state.players.length} / 12)</label>
+              <button id="btnAddPlayer" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-400/30 text-white transition">
+                + إضافة لاعب
+              </button>
+            </div>
+            <div id="playersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${state.players.map((p, idx) => `
+                <div class="flex items-center gap-2 bg-emerald-950/70 border border-emerald-500/25 rounded-xl px-3 py-2">
+                  <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <input type="text" data-player-id="${p.id}" value="${p.name}" maxlength="18" class="player-name-input flex-1 bg-transparent text-sm font-bold text-white focus:outline-none" placeholder="اسم اللاعب">
+                  ${state.players.length > 4 ? `<button type="button" data-remove-id="${p.id}" class="btn-remove-player text-xs text-rose-400 hover:text-rose-300 px-1.5 py-0.5 font-bold">✕</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button id="btnStartFacts" type="button" class="flex-1 py-3.5 rounded-xl btn-gold text-base pulse-ring">
+              ابدأ واملأ بطاقات الحقائق سراً
+            </button>
+            <button id="btnQuickDemo" type="button" class="py-3.5 px-5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-amber-400/30 text-amber-200 text-sm font-bold transition">
+              بدء سريع (حقائق جاهزة)
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.player-name-input').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.playerId);
+          const p = state.players.find(x => x.id === id);
+          if (p) p.name = e.target.value;
+        });
+      });
+
+      document.querySelectorAll('.btn-remove-player').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          Sound.click();
+          const id = Number(e.currentTarget.dataset.removeId);
+          state.players = state.players.filter(p => p.id !== id);
+          renderSetup();
+        });
+      });
+
+      document.getElementById('btnAddPlayer').addEventListener('click', () => {
+        Sound.click();
+        if (state.players.length >= 12) {
+          showToast('الحد الأقصى 12 لاعباً!');
+          return;
+        }
+        state.players.push({
+          id: state.nextPlayerId++,
+          name: `لاعب ${state.players.length + 1}`,
+          alive: true, role: 'guest', immune: false, facts: null
+        });
+        renderSetup();
+      });
+
+      document.getElementById('btnStartFacts').addEventListener('click', () => {
+        Sound.reveal();
+        state.players.forEach((p, i) => { if (!p.name.trim()) p.name = `لاعب ${i + 1}`; });
+        state.turnIdx = 0;
+        state.revealed = false;
+        state.screen = 'facts_entry';
+        render();
+      });
+
+      document.getElementById('btnQuickDemo').addEventListener('click', () => {
+        Sound.reveal();
+        state.players.forEach((p, i) => {
+          if (!p.name.trim()) p.name = `لاعب ${i + 1}`;
+          p.facts = { ...SAMPLE_FACTS[i % SAMPLE_FACTS.length] };
+        });
+        assignInitialRoles();
+        state.turnIdx = 0;
+        state.revealed = false;
+        state.screen = 'reveal_bags';
+        render();
+      });
+    }
+
+    function renderFactsEntry() {
+      const p = state.players[state.turnIdx];
+      if (!state.revealed) {
+        stage.innerHTML = renderPrivacyCurtain(p.name, 'تعبئة بطاقة الحقائق السرية', 'افتح بطاقتي الآن', () => {
+          state.revealed = true;
+          renderFactsEntry();
+        });
+        return;
+      }
+
+      const sample = SAMPLE_FACTS[state.turnIdx % SAMPLE_FACTS.length];
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-4">
+          <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
+            <div>
+              <span class="text-xs text-amber-300 font-bold">بطاقة حقائق سرية (${state.turnIdx + 1} من ${state.players.length})</span>
+              <h2 class="text-xl font-extrabold text-white">${p.name}</h2>
+            </div>
+            <button id="btnAutoFill" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-xs font-bold text-amber-200 border border-amber-400/20">
+              تعبئة عشوائية
+            </button>
+          </div>
+          <p class="text-xs text-emerald-200/80">تُستخدم هذه المعلومات سراً لتوليد أدلة غرفة الجوائز إذا أصبحت أنت المليونير.</p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">رمزية تدل عليك (كلمة أو لقب)</label>
+              <input id="fSymbol" type="text" placeholder="مثال: ${sample.symbol}" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/30 text-sm text-white focus:border-amber-400 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">بلد زرته أو تتمنى زيارته</label>
+              <input id="fCountry" type="text" placeholder="مثال: ${sample.country}" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/30 text-sm text-white focus:border-amber-400 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">شيء تكرهه أو تخاف منه</label>
+              <input id="fFear" type="text" placeholder="مثال: ${sample.fear}" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/30 text-sm text-white focus:border-amber-400 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">هواية أو موهبة خفية</label>
+              <input id="fHobby" type="text" placeholder="مثال: ${sample.hobby}" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/30 text-sm text-white focus:border-amber-400 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">حقيقة غريبة لا يعرفها الجميع</label>
+              <input id="fWeird" type="text" placeholder="مثال: ${sample.weird}" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/30 text-sm text-white focus:border-amber-400 focus:outline-none">
+            </div>
+          </div>
+
+          <button id="btnSaveFacts" type="button" class="w-full py-3 rounded-xl btn-gold text-sm mt-2">
+            حفظ وإخفاء — تمرير الجهاز للتالي
+          </button>
+        </div>
+      `;
+
+      document.getElementById('btnAutoFill').addEventListener('click', () => {
+        Sound.click();
+        document.getElementById('fSymbol').value = sample.symbol;
+        document.getElementById('fCountry').value = sample.country;
+        document.getElementById('fFear').value = sample.fear;
+        document.getElementById('fHobby').value = sample.hobby;
+        document.getElementById('fWeird').value = sample.weird;
+      });
+
+      document.getElementById('btnSaveFacts').addEventListener('click', () => {
+        const s = document.getElementById('fSymbol').value.trim();
+        const c = document.getElementById('fCountry').value.trim();
+        const f = document.getElementById('fFear').value.trim();
+        const h = document.getElementById('fHobby').value.trim();
+        const w = document.getElementById('fWeird').value.trim();
+        if (!s || !c || !f || !h || !w) {
+          showToast('اكتب جميع الخانات أو اضغط «تعبئة عشوائية»!');
+          return;
+        }
+        Sound.click();
+        p.facts = { symbol: s, country: c, fear: f, hobby: h, weird: w };
+        state.revealed = false;
+        if (state.turnIdx + 1 < state.players.length) {
+          state.turnIdx++;
+          renderFactsEntry();
+        } else {
+          assignInitialRoles();
+          state.turnIdx = 0;
+          state.screen = 'reveal_bags';
+          render();
+        }
+      });
+    }
+
+    function renderPrivacyCurtain(playerName, subtitle, btnLabel, onOpen) {
+      const html = `
+        <div class="glass-panel rounded-2xl p-8 text-center fade-in space-y-6 my-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center">
+            <svg width="32" height="32" class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">${subtitle}</p>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">مرّر الجهاز إلى: <span class="gold-text">${playerName}</span></h2>
+            <p class="text-sm text-emerald-200/75">تأكد أن لا أحد ينظر إلى الشاشة غيرك!</p>
+          </div>
+          <button id="btnCurtainOpen" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-xl btn-gold text-base pulse-ring">
+            ${btnLabel}
+          </button>
+        </div>
+      `;
+      setTimeout(() => {
+        const btn = document.getElementById('btnCurtainOpen');
+        if (btn) btn.addEventListener('click', () => { Sound.reveal(); onOpen(); });
+      }, 0);
+      return html;
+    }
+
+    function renderRevealBags() {
+      const list = alivePlayers();
+      const p = list[state.turnIdx];
+      if (!state.revealed) {
+        stage.innerHTML = renderPrivacyCurtain(p.name, `توزيع الحقائب السرية — الجولة ${state.round}`, `أنا ${p.name} — افتح حقيبتي`, () => {
+          state.revealed = true;
+          renderRevealBags();
+        });
+        return;
+      }
+
+      let roleCard = '';
+      if (p.role === 'millionaire') {
+        roleCard = `
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-500/25 to-amber-900/40 border-2 border-amber-400 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-emerald-950 text-xs font-black">حقيبة المليون دولار</span>
+              <span class="text-lg font-black text-amber-300">$1,000,000</span>
+            </div>
+            <h3 class="text-2xl font-black text-white">أنت المليونير السري!</h3>
+            ${state.pendingRevealVoters ? `
+              <div class="p-3 rounded-xl bg-blue-900/50 border border-blue-400/40 text-xs text-blue-100">
+                <strong>بطاقة كشف المصوّت (الجولة السابقة):</strong> ${state.pendingRevealVoters.length > 0 ? state.pendingRevealVoters.join('، ') : 'لم يصوت ضدك أحد!'}
+              </div>
+            ` : ''}
+            <p class="text-sm text-amber-100/90">أخفِ هويتك وتفادَ الإقصاء حتى النهاية. نفّذ مهمتك السرية قبل التصويت:</p>
+            <div class="p-4 rounded-xl bg-black/40 border border-amber-400/40 space-y-2">
+              <div class="text-xs text-amber-300 font-bold">مهمتك السرية لهذه الجولة: ${state.currentAgenda.title}</div>
+              <div class="text-sm font-bold text-white">${state.currentAgenda.desc}</div>
+              ${!state.millionaireChangedAgendaOnce && state.currentAgenda.id !== 0 ? `
+                <button id="btnChangeAgendaOnce" type="button" class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-400 hover:text-emerald-950 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+                  تغيير المهمة (مرة واحدة في اللعبة)
+                </button>
+              ` : ''}
+            </div>
+            ${state.roundPower && state.roundPenalty ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-400/40 space-y-1">
+                  <div class="font-black text-blue-300">بطاقة القوة عند النجاح:</div>
+                  <div class="font-bold text-white">${state.roundPower.title}</div>
+                  <div class="text-blue-100/80">${state.roundPower.desc}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-400/40 space-y-1">
+                  <div class="font-black text-rose-300">عقوبة الفشل عند الخسارة:</div>
+                  <div class="font-bold text-white">${state.roundPenalty.title}</div>
+                  <div class="text-rose-100/80">${state.roundPenalty.desc}</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (p.role === 'clue_holder') {
+        roleCard = `
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-purple-500/25 to-purple-950/50 border-2 border-purple-400 space-y-3">
+            <span class="inline-block px-3 py-1 rounded-full bg-purple-400 text-purple-950 text-xs font-black">حقيبة خاصة</span>
+            <h3 class="text-2xl font-black text-white">أنت حامل الدليل الأول!</h3>
+            <p class="text-sm text-purple-100/90">حقيبتك لا تحتوي على المال، لكنك تبدأ اللعبة بميزة كشف أول تلميح:</p>
+            <div class="p-4 rounded-xl bg-black/40 border border-purple-400/40 text-sm font-bold text-purple-200">
+              ${state.currentClueText}
+            </div>
+          </div>
+        `;
+      } else {
+        roleCard = `
+          <div class="rounded-2xl p-5 bg-emerald-950/80 border border-emerald-500/40 space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-700 text-emerald-100 text-xs font-bold">حقيبة فارغة</span>
+            <h3 class="text-2xl font-black text-white">أنت ضيف عادي</h3>
+            <p class="text-sm text-emerald-200/85">راقب تصرفات اللاعبين، فز بتحديات غرفة الجوائز لتجمع الأدلة، واكشف المليونير!</p>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5">
+          ${roleCard}
+          <button id="btnNextBag" type="button" class="w-full py-3.5 rounded-xl btn-gold text-sm">
+            إخفاء الحقيبة — ${state.turnIdx + 1 < list.length ? 'تمرير الجهاز للتالي' : 'بدء تحدي غرفة الجوائز'}
+          </button>
+        </div>
+      `;
+
+      const changeAgBtn = document.getElementById('btnChangeAgendaOnce');
+      if (changeAgBtn) {
+        changeAgBtn.addEventListener('click', () => {
+          Sound.click();
+          state.millionaireChangedAgendaOnce = true;
+          state.currentAgenda = pickUniqueAgenda();
+          renderRevealBags();
+        });
+      }
+
+      document.getElementById('btnNextBag').addEventListener('click', () => {
+        Sound.click();
+        state.revealed = false;
+        if (state.turnIdx + 1 < list.length) {
+          state.turnIdx++;
+          renderRevealBags();
+        } else {
+          state.pendingRevealVoters = null;
+          state.timerSeconds = 300;
+          state.screen = 'pre_challenge_discussion';
+          render();
+        }
+      });
+    }
+
+    function rollTrophyOutcome() {
+      const mil = getMillionaire();
+      const milWon = state.challengeWinners.includes(mil.id);
+      const winners = alivePlayers().filter(p => state.challengeWinners.includes(p.id));
+      const losers = alivePlayers().filter(p => !state.challengeWinners.includes(p.id));
+      const milGroup = milWon ? winners : losers;
+      const canTeamClue = milGroup.length >= 3;
+
+      state.currentSpecialCard = null;
+      state.inspectedPlayerId = null;
+
+      if (state.doubleTrophyChoiceNextRound) {
+        state.doubleTrophyChoiceNextRound = false;
+        state.trophyOutcome = 'double_choice';
+        state.currentClueText = pickClueForMillionaire(mil, false);
+        state.lastTrophyOutcome = 'double_choice';
+        return;
+      }
+
+      const r = Math.random() * 100;
+      if (r < 10 && state.lastTrophyOutcome !== 'inspect') {
+        state.trophyOutcome = 'inspect';
+      } else if (r < 65) {
+        if (state.nameLenOnlyNext) {
+          state.trophyOutcome = 'fact_clue';
+          state.currentClueText = `اسم المليونير مكون من ${mil.name.replace(/\s+/g, '').length} أحرف.`;
+        } else if (state.blockFactClueNext && canTeamClue) {
+          state.trophyOutcome = 'team_clue';
+          state.currentClueText = !milWon
+            ? `المليونير هو أحد لاعبي الفريق الخاسر في التحدي (${losers.map(l => l.name).join('، ')}).`
+            : `المليونير كان ضمن الفائزين في التحدي (${winners.map(w => w.name).join('، ')}).`;
+        } else {
+          state.trophyOutcome = 'fact_clue';
+          state.currentClueText = state.blockFactClueNext
+            ? `اسم المليونير مكون من ${mil.name.replace(/\s+/g, '').length} أحرف.`
+            : pickClueForMillionaire(mil, false);
+        }
+      } else if (r < 85 && !state.specialCardAwardedInGame) {
+        state.trophyOutcome = 'special_card';
+        state.specialCardAwardedInGame = true;
+        const card = GUEST_CARDS[Math.floor(Math.random() * GUEST_CARDS.length)];
+        state.currentSpecialCard = card;
+        const winner = state.players.find(p => p.id === state.trophyWinnerId);
+        if (winner && winner.role !== 'millionaire') {
+          if (card.id === 'guest_immunity') {
+            winner.immune = true;
+          } else if (card.id === 'guest_cancel_power') {
+            state.cancelMillionairePowerThisRound = true;
+          }
+        }
+      } else if (canTeamClue) {
+        state.trophyOutcome = 'team_clue';
+        if (!milWon) {
+          state.currentClueText = `المليونير هو أحد لاعبي الفريق الخاسر في التحدي (${losers.map(l => l.name).join('، ')}).`;
+        } else {
+          state.currentClueText = `المليونير كان ضمن الفائزين في التحدي (${winners.map(w => w.name).join('، ')}).`;
+        }
+      } else {
+        state.trophyOutcome = 'fact_clue';
+        state.currentClueText = pickClueForMillionaire(mil, false);
+      }
+
+      state.lastTrophyOutcome = state.trophyOutcome;
+    }
+
+    function enterTrophyOrPicker() {
+      state.revealed = false;
+      state.cancelMillionairePowerThisRound = false;
+      if (state.cancelTrophyNextRound) {
+        state.cancelTrophyNextRound = false;
+        showToast('تم إلغاء غرفة الجوائز في هذه الجولة ببطاقة قوة!');
+        state.timerSeconds = 300;
+        state.screen = 'discussion';
+        render();
+        return;
+      }
+      if (state.challengeWinners.length === 1) {
+        state.trophyWinnerId = state.challengeWinners[0];
+        rollTrophyOutcome();
+        state.screen = 'trophy_room';
+      } else {
+        state.screen = 'pick_trophy_keeper';
+      }
+      render();
+    }
+
+    function renderChallenge() {
+      const ch = state.currentChallenge;
+      const list = alivePlayers();
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5">
+          <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
+            <div>
+              <span class="text-xs font-bold text-amber-300">الجولة ${state.round} • مرحلة التحدي</span>
+              <h2 class="text-2xl font-black text-white">${ch.title}</h2>
+            </div>
+            <div class="text-center px-4 py-2 rounded-xl bg-black/40 border border-amber-400/40">
+              <div id="timerDisplay" class="text-2xl font-black gold-text font-mono">${formatTime(state.timerSeconds)}</div>
+            </div>
+          </div>
+
+          ${state.hostNoticeNextRound ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs font-bold text-amber-200">${state.hostNoticeNextRound}</div>` : ''}
+          <p class="text-base text-emerald-100 leading-relaxed bg-emerald-950/60 p-4 rounded-xl border border-emerald-500/20">${ch.desc}</p>
+
+          <div class="flex gap-2">
+            <button id="btnTimerToggle" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-sm">
+              تشغيل المؤقت
+            </button>
+            <button id="btnTimerReset" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-500/30 text-emerald-100 font-bold text-sm">
+              إعادة
+            </button>
+            <button id="btnNewChallenge" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-500/30 text-emerald-100 font-bold text-sm">
+              تغيير التحدي
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-amber-500/20 space-y-3">
+            <h3 class="text-sm font-bold text-amber-300">اختر الفائزين بالتحدي (لاعب واحد أو أكثر):</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${list.map(p => {
+                const selected = state.challengeWinners.includes(p.id);
+                return `
+                <button type="button" data-winner-id="${p.id}" class="btn-pick-winner py-2.5 px-3 rounded-xl border text-sm font-bold transition ${selected ? 'bg-amber-400 text-emerald-950 border-amber-200' : 'bg-emerald-900/70 hover:bg-emerald-800 text-white border-emerald-500/30'}">
+                  ${p.name} ${selected ? '✓' : ''}
+                </button>
+              `;
+              }).join('')}
+            </div>
+            <button id="btnConfirmWinners" type="button" class="w-full py-3 rounded-xl btn-gold text-sm mt-2">
+              تأكيد الفائزين (${state.challengeWinners.length}) — الانتقال لغرفة الأدلة
+            </button>
+          </div>
+        </div>
+      `;
+
+      const timerEl = document.getElementById('timerDisplay');
+      const toggleBtn = document.getElementById('btnTimerToggle');
+
+      toggleBtn.addEventListener('click', () => {
+        Sound.click();
+        if (state.timerRunning) {
+          clearTimer();
+          toggleBtn.textContent = 'استئناف المؤقت';
+        } else {
+          state.timerRunning = true;
+          toggleBtn.textContent = 'إيقاف مؤقت';
+          state.timerInterval = setInterval(() => {
+            if (state.timerSeconds > 0) {
+              state.timerSeconds--;
+              timerEl.textContent = formatTime(state.timerSeconds);
+              if (state.timerSeconds === 0) {
+                Sound.danger();
+                clearTimer();
+                toggleBtn.textContent = 'انتهى الوقت!';
+                showToast('انتهى وقت التحدي!');
+              }
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById('btnTimerReset').addEventListener('click', () => {
+        Sound.click();
+        clearTimer();
+        state.timerSeconds = ch.sec;
+        timerEl.textContent = formatTime(state.timerSeconds);
+        toggleBtn.textContent = 'تشغيل المؤقت';
+      });
+
+      document.getElementById('btnNewChallenge').addEventListener('click', () => {
+        Sound.click();
+        state.currentChallenge = pickUniqueChallenge();
+        state.timerSeconds = state.currentChallenge.sec;
+        renderChallenge();
+      });
+
+      document.querySelectorAll('.btn-pick-winner').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          Sound.click();
+          const wid = Number(e.currentTarget.dataset.winnerId);
+          if (state.challengeWinners.includes(wid)) {
+            state.challengeWinners = state.challengeWinners.filter(id => id !== wid);
+          } else {
+            state.challengeWinners.push(wid);
+          }
+          clearTimer();
+          renderChallenge();
+        });
+      });
+
+      document.getElementById('btnConfirmWinners').addEventListener('click', () => {
+        if (state.challengeWinners.length === 0) {
+          showToast('اختر فائزاً واحداً على الأقل!');
+          return;
+        }
+        Sound.reveal();
+        clearTimer();
+        state.hostNoticeNextRound = '';
+        enterTrophyOrPicker();
+      });
+    }
+
+    function renderPickTrophyKeeper() {
+      const winners = state.players.filter(p => state.challengeWinners.includes(p.id));
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5 text-center">
+          <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold">غرفة الجوائز والأدلة</span>
+          <h2 class="text-2xl font-black gold-text">من سيبقى في غرفة الأدلة؟</h2>
+          <p class="text-sm text-emerald-100 leading-relaxed">
+            اتفق الفائزون بالتحدي على اختيار <strong>شخص واحد فقط</strong> ليبقى داخل غرفة الأدلة ويقرأ الدليل السري عن المليونير، بينما يخرج البقية!
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            ${winners.map(w => `
+              <button type="button" data-keeper-id="${w.id}" class="btn-pick-keeper py-3.5 px-4 rounded-xl bg-emerald-900/80 hover:bg-amber-400 hover:text-emerald-950 border border-amber-400/40 text-base font-black transition">
+                ${w.name}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.btn-pick-keeper').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          Sound.reveal();
+          state.trophyWinnerId = Number(e.currentTarget.dataset.keeperId);
+          rollTrophyOutcome();
+          state.revealed = false;
+          state.screen = 'trophy_room';
+          render();
+        });
+      });
+    }
+
+    function renderTrophyRoom() {
+      const winner = state.players.find(p => p.id === state.trophyWinnerId);
+      if (!state.revealed) {
+        stage.innerHTML = renderPrivacyCurtain(winner.name, 'دخول غرفة الجوائز سراً', `أنا ${winner.name} — افتح غرفة الأدلة`, () => {
+          state.revealed = true;
+          renderTrophyRoom();
+        });
+        return;
+      }
+
+      const isMil = winner.role === 'millionaire';
+      const others = alivePlayers().filter(p => p.id !== winner.id);
+      const inspected = state.inspectedPlayerId ? state.players.find(p => p.id === state.inspectedPlayerId) : null;
+      const isInspectMode = state.trophyOutcome === 'inspect' || (state.trophyOutcome === 'special_card' && state.currentSpecialCard && state.currentSpecialCard.id === 'guest_inspect');
+
+      let bodyHtml = '';
+      if (isMil) {
+        bodyHtml = `
+          <div class="p-5 rounded-2xl bg-black/45 border-2 border-amber-400/60 text-center space-y-2">
+            <div class="text-xs font-bold text-amber-300">حالة غرفة الأدلة:</div>
+            <p class="text-lg font-extrabold text-amber-300 leading-relaxed">لا يوجد دليل، أنت المليونير!</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs text-amber-200 font-bold text-center">يمكنك تأليف دليل وهمي عند العودة للطاولة لتضليل البقية!</div>
+        `;
+      } else if (isInspectMode && !inspected) {
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="text-center">
+              <span class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold">${state.trophyOutcome === 'special_card' ? 'بطاقة فحص الصندوق (تُستخدم الآن!)' : 'مكافأة نادرة!'}</span>
+            </div>
+            <p class="text-sm text-purple-200 font-bold text-center">اختر لاعباً لفحص صندوقه سراً الآن:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${others.map(o => `
+                <button type="button" data-inspect-id="${o.id}" class="btn-inspect-player py-3 px-3 rounded-xl bg-emerald-900/80 hover:bg-purple-400 hover:text-purple-950 border border-purple-400/40 text-white font-bold text-sm transition">
+                  ${o.name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (isInspectMode && inspected) {
+        const targetIsMil = inspected.role === 'millionaire' && !state.disguiseBagNext;
+        bodyHtml = `
+          <div class="p-5 rounded-2xl bg-black/45 border-2 ${targetIsMil ? 'border-amber-400' : 'border-emerald-400/60'} text-center space-y-2">
+            <div class="text-xs font-bold text-purple-300">نتيجة فحص صندوق ${inspected.name}:</div>
+            <p class="text-xl font-black ${targetIsMil ? 'text-amber-300' : 'text-emerald-300'}">
+              ${targetIsMil ? `صندوق ${inspected.name} يحتوي على المليون دولار! (هو المليونير)` : `صندوق ${inspected.name} فارغ! (ضيف عادي)`}
+            </p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-950/70 border border-emerald-500/20 text-xs text-emerald-200 text-center">احتفظ بالسر أو استخدمه لصالحك على الطاولة!</div>
+        `;
+      } else if (state.trophyOutcome === 'special_card' && state.currentSpecialCard) {
+        const card = state.currentSpecialCard;
+        const extraNote = card.id === 'guest_immunity'
+          ? 'تم تفعيل الحصانة لك في هذا التصويت! يمكنك إخبارهم على الطاولة أن لديك حصانة — يستطيعون التصويت ضدك لكنك لن تخرج.'
+          : 'تم تفعيل البطاقة تلقائياً! أي بطاقة قوة يفعلها المليونير في تصويت هذه الجولة ستُلغى.';
+        bodyHtml = `
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-purple-500/25 to-amber-500/20 border-2 border-amber-400 text-center space-y-2">
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-emerald-950 text-xs font-black">بطاقة قدرة خاصة — مفعلة الآن!</span>
+            <h3 class="text-xl font-black text-white pt-1">${card.title}</h3>
+            <p class="text-sm text-amber-100 leading-relaxed">${card.desc}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-950/70 border border-emerald-500/20 text-xs text-emerald-200 text-center">${extraNote}</div>
+        `;
+      } else if (state.trophyOutcome === 'double_choice') {
+        bodyHtml = `
+          <p class="text-sm text-amber-200 font-bold text-center">خيار غرفة الجوائز المزدوج (عقوبة فشل المليونير):</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="btnPenalty59Clue" type="button" class="p-4 rounded-2xl bg-amber-500/20 hover:bg-amber-400 hover:text-emerald-950 border-2 border-amber-400/50 text-amber-200 font-black text-sm transition">
+              سماع دليل عن المليونير
+            </button>
+            <button id="btnPenalty59Inspect" type="button" class="p-4 rounded-2xl bg-purple-500/20 hover:bg-purple-400 hover:text-purple-950 border-2 border-purple-400/50 text-purple-200 font-black text-sm transition">
+              فحص حقيبة أي لاعب
+            </button>
+          </div>
+        `;
+      } else {
+        const extraClue = state.doubleClueNextRound ? pickClueForMillionaire(getMillionaire(), false) : null;
+        state.doubleClueNextRound = false;
+        bodyHtml = `
+          <div class="p-5 rounded-2xl bg-black/45 border-2 border-amber-400/60 text-center space-y-2">
+            <div class="text-xs font-bold text-amber-300">${state.trophyOutcome === 'team_clue' ? 'دليل نتيجة التحدي:' : 'الدليل السري عن المليونير الحالي:'}</div>
+            <p class="text-lg font-extrabold text-white leading-relaxed">${state.currentClueText}</p>
+            ${extraClue ? `<p class="text-base font-bold text-amber-200 pt-2 border-t border-amber-400/20">دليل إضافي: ${extraClue}</p>` : ''}
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-950/70 border border-emerald-500/20 text-xs text-emerald-200 text-center">عندما تعود للطاولة، لك الحرية في قول الحقيقة أو الكذب لتشكيل تحالفاتك!</div>
+        `;
+      }
+
+      const canExit = isMil || (state.trophyOutcome !== 'double_choice' && (!isInspectMode || Boolean(inspected)));
+
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5">
+          <div class="text-center space-y-2">
+            <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold">غرفة الجوائز</span>
+            <h2 class="text-2xl font-black text-white">مرحباً بك يا ${winner.name}</h2>
+          </div>
+
+          ${bodyHtml}
+
+          ${canExit ? `
+            <button id="btnStartVoting" type="button" class="w-full py-3.5 rounded-xl btn-gold text-base">
+              أغلق الغرفة — بدء مؤقت النقاش
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      const p59Clue = document.getElementById('btnPenalty59Clue');
+      if (p59Clue) {
+        p59Clue.addEventListener('click', () => {
+          Sound.reveal();
+          state.trophyOutcome = 'fact_clue';
+          renderTrophyRoom();
+        });
+      }
+      const p59Inspect = document.getElementById('btnPenalty59Inspect');
+      if (p59Inspect) {
+        p59Inspect.addEventListener('click', () => {
+          Sound.click();
+          state.trophyOutcome = 'inspect';
+          renderTrophyRoom();
+        });
+      }
+
+      document.querySelectorAll('.btn-inspect-player').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          Sound.reveal();
+          state.inspectedPlayerId = Number(e.currentTarget.dataset.inspectId);
+          renderTrophyRoom();
+        });
+      });
+
+      const exitBtn = document.getElementById('btnStartVoting');
+      if (exitBtn) {
+        exitBtn.addEventListener('click', () => {
+          Sound.click();
+          state.timerSeconds = state.nextDiscussionSec || 300;
+          state.screen = 'discussion';
+          render();
+        });
+      }
+    }
+
+    function renderDiscussion(mode = 'pre_vote') {
+      const isPreChallenge = mode === 'pre_challenge';
+      const heading = isPreChallenge ? 'نقاش ما قبل التحدي' : 'وقت النقاش والتحقيق';
+      const desc = isPreChallenge
+        ? 'تحدثوا لـ 5 دقائق، حللوا النظرات والشكوك حول هوية المليونير، وبعدها يبدأ تحدي غرفة الجوائز!'
+        : 'ناقشوا الأدلة، استجوبوا المشتبه بهم، وعلى المليونير إنهاء مهمته السرية قبل انتهاء الوقت!';
+      const timerLabel = isPreChallenge ? 'الوقت المتبقي لبدء التحدي' : 'الوقت المتبقي للتصويت';
+      const skipLabel = isPreChallenge ? 'ابدأ التحدي الآن' : 'انتقل للتصويت الآن';
+
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 sm:p-8 fade-in space-y-6 text-center border-2 border-amber-400/50">
+          <div class="space-y-2">
+            <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-black">موسيقى توتر مفعلة • الجولة ${state.round}</span>
+            <h2 class="text-2xl sm:text-3xl font-black gold-text">${heading}</h2>
+            <p class="text-sm text-emerald-100/85">${desc}</p>
+          </div>
+
+          <div class="py-6 px-4 rounded-2xl bg-black/50 border-2 border-amber-400/40 pulse-ring">
+            <div class="text-xs font-bold text-amber-300 mb-1">${timerLabel}</div>
+            <div id="discussionTimer" class="text-5xl sm:text-6xl font-black gold-text font-mono tracking-wider">${formatTime(state.timerSeconds)}</div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button id="btnDiscToggle" type="button" class="flex-1 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-sm">
+              إيقاف المؤقت والموسيقى مؤقتاً
+            </button>
+            <button id="btnSkipToVote" type="button" class="flex-1 py-3 rounded-xl btn-gold text-sm">
+              ${skipLabel}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const timerEl = document.getElementById('discussionTimer');
+      const toggleBtn = document.getElementById('btnDiscToggle');
+
+      const goNext = () => {
+        clearTimer();
+        if (isPreChallenge) {
+          state.challengeWinners = [];
+          state.currentChallenge = pickUniqueChallenge();
+          state.timerSeconds = state.currentChallenge.sec;
+          state.screen = 'challenge';
+        } else {
+          state.turnIdx = 0;
+          state.revealed = false;
+          state.votes = {};
+          state.agendaSuccess = null;
+          state.activePower = null;
+          state.activePenalty = null;
+          state.screen = 'voting';
+        }
+        render();
+      };
+
+      const startCountdown = () => {
+        clearTimer();
+        state.timerRunning = true;
+        Sound.startTension();
+        toggleBtn.textContent = 'إيقاف المؤقت والموسيقى مؤقتاً';
+        state.timerInterval = setInterval(() => {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds--;
+            timerEl.textContent = formatTime(state.timerSeconds);
+            if (state.timerSeconds === 0) {
+              clearTimer();
+              Sound.endDiscussionChime();
+              setTimeout(goNext, 1200);
+            }
+          }
+        }, 1000);
+      };
+
+      startCountdown();
+
+      toggleBtn.addEventListener('click', () => {
+        Sound.click();
+        if (state.timerRunning) {
+          clearTimer();
+          toggleBtn.textContent = 'استئناف المؤقت والموسيقى';
+        } else {
+          startCountdown();
+        }
+      });
+
+      document.getElementById('btnSkipToVote').addEventListener('click', () => {
+        clearTimer();
+        Sound.endDiscussionChime();
+        goNext();
+      });
+    }
+
+    function renderVoting() {
+      const list = alivePlayers();
+      const voter = list[state.turnIdx];
+      if (!state.revealed) {
+        stage.innerHTML = renderPrivacyCurtain(voter.name, `عشاء الإقصاء والتصويت السري (${state.turnIdx + 1}/${list.length})`, `أنا ${voter.name} — أدلي بصوتي`, () => {
+          state.revealed = true;
+          renderVoting();
+        });
+        return;
+      }
+
+      const isMil = voter.role === 'millionaire' && !state.revoteRound;
+      let targets = state.revoteRound
+        ? list.filter(p => state.revoteCandidates.includes(p.id) && p.id !== voter.id)
+        : list.filter(p => p.id !== voter.id);
+      if (targets.length === 0) targets = list.filter(p => p.id !== voter.id);
+
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5">
+          <div class="border-b border-amber-500/20 pb-3">
+            <span class="text-xs font-bold ${state.revoteRound ? 'text-rose-300' : 'text-amber-300'}">${state.revoteRound ? `إعادة التصويت (تعادل) • الجولة ${state.round}` : `التصويت السري • الجولة ${state.round}`}</span>
+            <h2 class="text-2xl font-black text-white">${voter.name}، من تظنه المليونير؟</h2>
+          </div>
+
+          ${isMil ? `
+            <div class="p-4 rounded-2xl bg-amber-500/15 border-2 border-amber-400/50 space-y-3">
+              <div class="text-xs font-black text-amber-300">قسم سري للمليونير فقط — مهمتك: «${state.currentAgenda.title}»</div>
+              <p class="text-xs text-amber-100">${state.currentAgenda.desc}</p>
+              ${state.currentAgenda.id === 0 ? `
+                <div class="text-xs font-bold text-rose-300">تُطبق عليك عقوبة الفشل تلقائياً في هذه الجولة:</div>
+              ` : `
+                <div class="text-xs font-bold text-white">هل نجحت في تنفيذ المهمة السرية قبل التصويت؟</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="btnAgendaYes" class="py-2 rounded-xl text-xs font-black border transition ${state.agendaSuccess === true ? 'bg-emerald-500 text-emerald-950 border-emerald-300' : 'bg-black/40 text-emerald-200 border-emerald-500/30'}">
+                    نعم، نجحت! (احصل على قوة)
+                  </button>
+                  <button type="button" id="btnAgendaNo" class="py-2 rounded-xl text-xs font-black border transition ${state.agendaSuccess === false ? 'bg-rose-500 text-white border-rose-300' : 'bg-black/40 text-rose-200 border-rose-500/30'}">
+                    لا، فشلت (عقوبة)
+                  </button>
+                </div>
+              `}
+              ${state.activePower ? `
+                <div class="p-2.5 rounded-lg bg-blue-900/50 border border-blue-400/40 text-xs text-blue-100 space-y-2">
+                  <div><strong>قوتك المفعلة: ${state.activePower.title}</strong> — ${state.activePower.desc}</div>
+                  ${state.activePower.needsTarget ? `
+                    <div class="pt-1 border-t border-blue-400/30 space-y-1.5">
+                      <div class="font-bold text-amber-300">اختر اللاعب المستهدف بهذه القوة:</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${targets.map(pt => `
+                          <button type="button" data-power-target="${pt.id}" class="btn-power-target px-2.5 py-1 rounded-lg text-xs font-bold border ${state.powerTargetId === pt.id ? 'bg-amber-400 text-emerald-950 border-amber-200' : 'bg-black/40 text-blue-100 border-blue-400/30'}">${pt.name}</button>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+              ${state.activePenalty ? `<div class="p-2.5 rounded-lg bg-rose-900/50 border border-rose-400/40 text-xs text-rose-100"><strong>عقوبتك: ${state.activePenalty.title}</strong> — ${state.activePenalty.desc}</div>` : ''}
+            </div>
+          ` : ''}
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-emerald-200">اختر لاعباً للتصويت ضده:</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${targets.map(t => `
+                <button type="button" data-target-id="${t.id}" class="btn-vote-target py-3 px-3 rounded-xl border text-sm font-bold transition ${state.votes[voter.id] === t.id ? 'bg-amber-400 text-emerald-950 border-amber-200' : 'bg-emerald-950/70 hover:bg-emerald-900 text-white border-emerald-500/30'}">
+                  ${t.name} ${t.immune ? ' (محصّن)' : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <button id="btnConfirmVote" type="button" class="w-full py-3.5 rounded-xl btn-gold text-sm">
+            تأكيد التصويت — ${state.turnIdx + 1 < list.length ? 'تمرير للتالي' : 'فرز الأصوات وإعلان النتيجة'}
+          </button>
+        </div>
+      `;
+
+      if (isMil) {
+        if (state.currentAgenda.id === 0 && state.agendaSuccess === null) {
+          state.agendaSuccess = false;
+          state.activePower = null;
+          state.activePenalty = state.hasPenaltyShield ? null : (state.roundPenalty || pickUniquePenalty());
+          if (state.hasPenaltyShield) {
+            state.hasPenaltyShield = false;
+            showToast('درع النجاة ألغى عقوبة الفشل تلقائياً!');
+          }
+          renderVoting();
+          return;
+        }
+        const yesBtn = document.getElementById('btnAgendaYes');
+        if (yesBtn) {
+          yesBtn.addEventListener('click', () => {
+            Sound.reveal();
+            state.agendaSuccess = true;
+            state.activePenalty = null;
+            state.powerTargetId = null;
+            if (state.noPowerNextRound) {
+              state.noPowerNextRound = false;
+              state.activePower = null;
+              showToast('تم حظر بطاقة القوة في هذه الجولة بسبب عقوبة سابقة!');
+            } else {
+              state.activePower = state.roundPower || pickUniquePower();
+              if (state.activePower.id === 'penalty_shield') state.hasPenaltyShield = true;
+            }
+            renderVoting();
+          });
+        }
+        const noBtn = document.getElementById('btnAgendaNo');
+        if (noBtn) {
+          noBtn.addEventListener('click', () => {
+            Sound.danger();
+            state.agendaSuccess = false;
+            state.activePower = null;
+            state.powerTargetId = null;
+            if (state.hasPenaltyShield) {
+              state.hasPenaltyShield = false;
+              state.activePenalty = null;
+              showToast('تم تفعيل درع النجاة من العقوبة وألغيت العقوبة!');
+            } else {
+              state.activePenalty = state.roundPenalty || pickUniquePenalty();
+            }
+            renderVoting();
+          });
+        }
+        document.querySelectorAll('.btn-power-target').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            Sound.click();
+            state.powerTargetId = Number(e.currentTarget.dataset.powerTarget);
+            renderVoting();
+          });
+        });
+      }
+
+      document.querySelectorAll('.btn-vote-target').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          Sound.click();
+          state.votes[voter.id] = Number(e.currentTarget.dataset.targetId);
+          renderVoting();
+        });
+      });
+
+      document.getElementById('btnConfirmVote').addEventListener('click', () => {
+        if (!state.votes[voter.id]) {
+          showToast('اختر لاعباً للتصويت ضده أولاً!');
+          return;
+        }
+        if (isMil && state.agendaSuccess === null) {
+          showToast('حدد أولاً هل نجحت في مهمتك السرية أم فشلت!');
+          return;
+        }
+        Sound.click();
+        state.revealed = false;
+        if (state.turnIdx + 1 < list.length) {
+          state.turnIdx++;
+          renderVoting();
+        } else {
+          tallyRoundVotes();
+        }
+      });
+    }
+
+    function tallyRoundVotes() {
+      const list = alivePlayers();
+      const mil = getMillionaire();
+      const counts = {};
+      list.forEach(p => { counts[p.id] = 0; });
+
+      state.blockFactClueNext = false;
+      state.disguiseBagNext = false;
+      state.nameLenOnlyNext = false;
+      state.nextDiscussionSec = 300;
+      const effectivePower = state.cancelMillionairePowerThisRound ? null : state.activePower;
+      const effPen = state.activePenalty;
+      const milTargetId = state.votes[mil.id];
+      const powerTargetId = state.powerTargetId;
+
+      const votersAgainstMil = [];
+      let rawVotesAgainstMil = 0;
+      list.forEach(voter => {
+        let targetId = state.votes[voter.id];
+        if (!targetId) return;
+
+        // Power: silent_target ignores the vote of whoever Millionaire voted for
+        if (!state.revoteRound && effectivePower && effectivePower.id === 'silent_target' && voter.id === milTargetId) {
+          return;
+        }
+
+        // Power: revenge_vote reflects chosen player's vote back on themselves if they voted for Millionaire
+        if (!state.revoteRound && effectivePower && effectivePower.id === 'revenge_vote' && voter.id === powerTargetId && targetId === mil.id) {
+          targetId = voter.id;
+        }
+
+        // Penalties that cancel Millionaire's own vote
+        if (voter.id === mil.id && effPen && ['dead_vote', 'cancel_and_one', 'target_protected'].includes(effPen.id)) {
+          return;
+        }
+
+        let weight = 1;
+        if (voter.id === mil.id && !state.revoteRound && effectivePower && effectivePower.id === 'double_vote') {
+          weight = 3;
+        }
+
+        if (targetId === mil.id) {
+          votersAgainstMil.push(voter.name);
+          rawVotesAgainstMil += weight;
+        }
+        counts[targetId] = (counts[targetId] || 0) + weight;
+      });
+
+      // Power 43, 45, 46, 47, 48, 49, 50, 17, 22, 23
+      if (!state.revoteRound && effectivePower) {
+        if (effectivePower.id === 'shield') {
+          counts[mil.id] = 0;
+        } else if (effectivePower.id === 'transfer_two_votes' && powerTargetId) {
+          counts[powerTargetId] = (counts[powerTargetId] || 0) + 2;
+        } else if (effectivePower.id === 'block_clue_next') {
+          state.blockFactClueNext = true;
+        } else if (effectivePower.id === 'block_inspect') {
+          state.disguiseBagNext = true;
+        } else if (effectivePower.id === 'immunity_next') {
+          state.grantImmunityNext = true;
+        } else if (effectivePower.id === 'short_discussion') {
+          state.nextDiscussionSec = 150;
+        } else if (effectivePower.id === 'name_len_only') {
+          state.nameLenOnlyNext = true;
+        } else if (effectivePower.id === 'cancel_trophy_next') {
+          state.cancelTrophyNextRound = true;
+        } else if (effectivePower.id === 'easy_agenda_next') {
+          state.forceEasyAgendaNext = true;
+        } else if (effectivePower.id === 'reveal_voters') {
+          state.pendingRevealVoters = votersAgainstMil;
+        } else if (effectivePower.id === 'silence_two_min' && powerTargetId) {
+          const tp = list.find(p => p.id === powerTargetId);
+          if (tp) state.hostNoticeNextRound = `تنبيه من المضيف: يُحرم ${tp.name} من الكلام أول دقيقتين في النقاش القادم!`;
+        } else if (effectivePower.id === 'swap_teams_next') {
+          state.hostNoticeNextRound = 'تنبيه: تفعّل التبديل المزدوج — يمكن تغيير أماكن وفرق لاعبين اثنين في التحدي القادم.';
+        } else if (effectivePower.id === 'form_teams_next') {
+          state.hostNoticeNextRound = 'تنبيه: تفعّل تشكيل الفرق في التحدي القادم.';
+        } else if (effectivePower.id === 'replay_challenge') {
+          state.hostNoticeNextRound = 'تنبيه: يمكن إعادة التحدي القادم بتحدٍ جديد فور انتهائه.';
+        }
+      }
+
+      // Penalties 51, 52, 54, 55, 56, 57, 58, 59, 60
+      let publicPenaltyNotice = null;
+      if (!state.revoteRound && effPen) {
+        if (effPen.id === 'extra_two') counts[mil.id] += 2;
+        else if (effPen.id === 'extra_three') counts[mil.id] += 3;
+        else if (effPen.id === 'cancel_and_one') counts[mil.id] += 1;
+        else if (effPen.id === 'double_first_against' && rawVotesAgainstMil > 0) counts[mil.id] += 1;
+        else if (effPen.id === 'double_clue_next') state.doubleClueNextRound = true;
+        else if (effPen.id === 'double_trophy_choice') state.doubleTrophyChoiceNextRound = true;
+        else if (effPen.id === 'no_agenda_penalty_next') state.noAgendaPenaltyNextRound = true;
+        else if (effPen.id === 'no_power_next') state.noPowerNextRound = true;
+        else if (effPen.id === 'extra_time_discussion') state.nextDiscussionSec = 420;
+        else if (effPen.id === 'reveal_name_len') {
+          publicPenaltyNotice = `عقوبة كشف الطول (بعد التصويت): اسم المليونير مكون من ${mil.name.replace(/\s+/g, '').length} أحرف!`;
+        } else if (effPen.id === 'expose_symbol') {
+          const f = mil.facts || SAMPLE_FACTS[0];
+          publicPenaltyNotice = `عقوبة كشف الرمزية (بعد التصويت): رمزية المليونير هي «${f.symbol}»!`;
+        } else if (effPen.id === 'expose_country') {
+          const f = mil.facts || SAMPLE_FACTS[0];
+          publicPenaltyNotice = `عقوبة كشف البلد (بعد التصويت): البلد المذكور في بطاقة المليونير هو «${f.country}»!`;
+        } else if (effPen.id === 'reveal_who_mil_voted' && milTargetId) {
+          const mt = list.find(p => p.id === milTargetId);
+          if (mt) publicPenaltyNotice = `عقوبة فضح التصويت (بعد التصويت): المليونير صوّت ضد «${mt.name}» في هذا العشاء!`;
+        } else if (effPen.id === 'exposed_fact') {
+          publicPenaltyNotice = `الدليل المكشوف (عقوبة): ${pickClueForMillionaire(mil, false)}`;
+        } else if (effPen.id === 'expose_failed_agenda') {
+          publicPenaltyNotice = `كشف المهمة الفاشلة (بعد التصويت): المهمة السرية التي فشل فيها المليونير هي «${state.currentAgenda.title} — ${state.currentAgenda.desc}»`;
+        } else if (effPen.id === 'three_suspects') {
+          const others = shuffle(list.filter(p => p.id !== mil.id)).slice(0, 2);
+          const suspects = shuffle([mil, ...others]).map(p => p.name).join('، ');
+          publicPenaltyNotice = `عقوبة المشتبه بهم الثلاثة (بعد التصويت): المليونير هو أحد هؤلاء الثلاثة: ${suspects}`;
+        } else if (effPen.id === 'votes_on_mil_only') {
+          list.forEach(p => { if (p.id !== mil.id) counts[p.id] = 0; });
+        }
+      }
+
+      // Power 20: cancel_round (White round)
+      if (!state.revoteRound && effectivePower && effectivePower.id === 'cancel_round') {
+        state.revoteRound = false;
+        state.revoteCandidates = [];
+        state.lastRoundSummary = {
+          whiteRound: true,
+          tieRevote: false,
+          counts,
+          eliminatedList: [],
+          wasMillionaire: false,
+          publicPenaltyNotice
+        };
+        list.forEach(p => { p.immune = false; });
+        state.screen = 'round_results';
+        render();
+        return;
+      }
+
+      // Eligible players for elimination
+      const candidatePool = state.revoteRound
+        ? list.filter(p => state.revoteCandidates.includes(p.id))
+        : list;
+      let eligible = candidatePool.filter(p => !p.immune);
+      if (eligible.length === 0) eligible = candidatePool;
+
+      let maxVotes = -1;
+      let topPlayers = [];
+      eligible.forEach(p => {
+        const c = counts[p.id] || 0;
+        if (c > maxVotes) {
+          maxVotes = c;
+          topPlayers = [p];
+        } else if (c === maxVotes) {
+          topPlayers.push(p);
+        }
+      });
+
+      // Power 18: protect_player swaps 1st place with 2nd place if protected player got highest votes
+      if (topPlayers.length === 1 && !state.revoteRound && effectivePower && effectivePower.id === 'protect_player' && topPlayers[0].id === powerTargetId) {
+        const rest = eligible.filter(p => p.id !== powerTargetId).sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
+        if (rest.length > 0) topPlayers = [rest[0]];
+      }
+
+      // Penalty: lose_tie_instant eliminates Millionaire immediately on tie
+      if (topPlayers.length > 1 && effPen && effPen.id === 'lose_tie_instant' && topPlayers.some(p => p.id === mil.id)) {
+        topPlayers = [mil];
+      }
+
+      // Power 24: tie_king eliminates the Millionaire's pre-selected target if a tie occurs
+      if (topPlayers.length > 1 && effectivePower && effectivePower.id === 'tie_king') {
+        const chosen = list.find(p => p.id === powerTargetId && p.alive);
+        if (chosen) {
+          topPlayers = [chosen];
+        } else if (topPlayers.some(p => p.id === mil.id)) {
+          topPlayers = topPlayers.filter(p => p.id !== mil.id);
+        }
+      }
+
+      // First tie -> trigger revote!
+      if (topPlayers.length > 1 && !state.revoteRound) {
+        state.lastRoundSummary = {
+          whiteRound: false,
+          tieRevote: true,
+          tiedPlayers: topPlayers,
+          counts,
+          eliminatedList: [],
+          wasMillionaire: false,
+          publicPenaltyNotice
+        };
+        state.screen = 'round_results';
+        render();
+        return;
+      }
+
+      // Eliminate single highest OR all tied on revote
+      topPlayers.forEach(p => { p.alive = false; });
+
+      // Power 41: killer_card eliminates chosen target straight out of the game
+      if (!state.revoteRound && effectivePower && effectivePower.id === 'killer_card' && powerTargetId) {
+        const victim = list.find(p => p.id === powerTargetId && p.alive);
+        if (victim) {
+          victim.alive = false;
+          topPlayers.push(victim);
+        }
+      }
+
+      const wasMil = topPlayers.some(p => p.role === 'millionaire');
+
+      // Power 42: transfer_million transfers Millionaire bag if Millionaire survived
+      if (!wasMil && mil.alive && effectivePower && effectivePower.id === 'transfer_million' && powerTargetId) {
+        const heir = list.find(p => p.id === powerTargetId && p.alive);
+        if (heir) {
+          mil.role = 'guest';
+          heir.role = 'millionaire';
+        }
+      }
+
+      list.forEach(p => { p.immune = false; });
+      state.revoteRound = false;
+      state.revoteCandidates = [];
+
+      state.lastRoundSummary = {
+        whiteRound: false,
+        tieRevote: false,
+        counts,
+        eliminatedList: topPlayers,
+        wasMillionaire: wasMil,
+        hideCounts: Boolean(!state.revoteRound && effectivePower && effectivePower.id === 'hide_vote_counts'),
+        publicPenaltyNotice
+      };
+
+      state.screen = 'round_results';
+      render();
+    }
+
+    function renderRoundResults() {
+      const sum = state.lastRoundSummary;
+      const elimIds = (sum.eliminatedList || []).map(p => p.id);
+      const list = state.players.filter(p => p.alive || elimIds.includes(p.id));
+
+      if (sum.whiteRound || sum.tieRevote) Sound.reveal();
+      else if (sum.wasMillionaire) Sound.win();
+      else Sound.danger();
+
+      const elimNames = (sum.eliminatedList || []).map(p => p.name).join(' و ');
+
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5">
+          <div class="text-center space-y-2">
+            <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">نتائج عشاء الإقصاء — الجولة ${state.round}</span>
+            ${sum.tieRevote ? `
+              <h2 class="text-2xl sm:text-3xl font-black text-amber-300">تعادل في الأصوات — إعادة!</h2>
+              <p class="text-sm text-emerald-100">تساوى في الأصوات: <strong>${sum.tiedPlayers.map(p => p.name).join(' و ')}</strong>. ستُعاد عملية التصويت الآن؛ وإذا تكرر التعادل سيخرجون جميعاً!</p>
+            ` : sum.whiteRound ? `
+              <h2 class="text-2xl font-black text-blue-300">جولة بيضاء — أُلغي الإقصاء!</h2>
+              <p class="text-sm text-emerald-100">تفعّلت بطاقة قوة سرية ألغت نتيجة التصويت بالكامل. الجميع باقٍ في القصر!</p>
+            ` : `
+              <h2 class="text-2xl sm:text-3xl font-black text-white">تم إقصاء: <span class="text-rose-400">${elimNames}</span></h2>
+              <div class="inline-block px-4 py-1.5 rounded-xl font-black text-sm ${sum.wasMillionaire ? 'bg-amber-400 text-emerald-950' : 'bg-emerald-900 text-emerald-200 border border-emerald-500/30'}">
+                ${sum.wasMillionaire ? 'المليونير السري كان من ضمن المقصيين!' : 'لم يكن المليونير بينهم (ما زال بينكم!)'}
+              </div>
+            `}
+          </div>
+
+          ${sum.publicPenaltyNotice ? `
+            <div class="p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-xs font-bold text-rose-200 text-center">
+              ${sum.publicPenaltyNotice}
+            </div>
+          ` : ''}
+
+          ${sum.hideCounts ? `
+            <div class="p-3 rounded-xl bg-blue-950/50 border border-blue-400/30 text-xs text-blue-200 text-center font-bold">
+              صندوق أصوات صامت: تم إخفاء عدد الأصوات في هذه الجولة!
+            </div>
+          ` : `
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-amber-300">تفاصيل الأصوات النهائية:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${list.map(p => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-950/70 border ${elimIds.includes(p.id) ? 'border-rose-500/60' : 'border-emerald-500/20'}">
+                  <span class="text-sm font-bold text-white">${p.name}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-xs font-black">${sum.counts[p.id] || 0}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          `}
+
+          ${sum.tieRevote ? `
+            <button id="btnStartRevote" type="button" class="w-full py-3.5 rounded-xl btn-gold text-base">
+              بدء إعادة التصويت الآن
+            </button>
+          ` : `
+            <button id="btnNextRound" type="button" class="w-full py-3.5 rounded-xl btn-gold text-base">
+              ${alivePlayers().length <= 1 ? 'إعلان الفائز النهائي!' : (alivePlayers().length <= 3 ? 'الانتقال إلى المواجهة النهائية!' : 'بدء الجولة التالية')}
+            </button>
+          `}
+        </div>
+      `;
+
+      const revoteBtn = document.getElementById('btnStartRevote');
+      if (revoteBtn) {
+        revoteBtn.addEventListener('click', () => {
+          Sound.click();
+          state.revoteRound = true;
+          state.revoteCandidates = sum.tiedPlayers.map(p => p.id);
+          state.turnIdx = 0;
+          state.revealed = false;
+          state.votes = {};
+          state.screen = 'voting';
+          render();
+        });
+        return;
+      }
+
+      document.getElementById('btnNextRound').addEventListener('click', () => {
+        Sound.click();
+        const remaining = alivePlayers();
+        if (remaining.length <= 1) {
+          state.finalWinner = remaining[0] || getMillionaire();
+          state.screen = 'game_over';
+          render();
+          return;
+        }
+        if (remaining.length <= 3) {
+          if (!getMillionaire()) {
+            const pick = remaining[Math.floor(Math.random() * remaining.length)];
+            pick.role = 'millionaire';
+          }
+          state.screen = 'final_challenge';
+          render();
+          return;
+        }
+
+        state.round++;
+        remaining.forEach(p => { if (p.role === 'clue_holder') p.role = 'guest'; });
+        if (sum.wasMillionaire || !getMillionaire()) {
+          remaining.forEach(p => { p.role = 'guest'; });
+          const nextMil = remaining[Math.floor(Math.random() * remaining.length)];
+          nextMil.role = 'millionaire';
+        }
+        if (state.grantImmunityNext && !sum.wasMillionaire) {
+          const curMil = getMillionaire();
+          if (curMil) curMil.immune = true;
+        }
+        state.grantImmunityNext = false;
+        if (state.noAgendaPenaltyNextRound && !sum.wasMillionaire) {
+          state.noAgendaPenaltyNextRound = false;
+          state.currentAgenda = { id: 0, title: 'محروم من المهمة (عقوبة فشل)', desc: 'بسبب عقوبة الجولة السابقة، لا توجد لك مهمة سرية وستأخذ عقوبة فشل تلقائياً.' };
+        } else if (state.forceEasyAgendaNext && !sum.wasMillionaire) {
+          state.currentAgenda = EASY_AGENDAS[Math.floor(Math.random() * EASY_AGENDAS.length)];
+          state.forceEasyAgendaNext = false;
+        } else {
+          state.forceEasyAgendaNext = false;
+          state.currentAgenda = pickUniqueAgenda();
+        }
+        if (sum.wasMillionaire) {
+          state.blockFactClueNext = false;
+          state.cancelTrophyNextRound = false;
+          state.doubleClueNextRound = false;
+          state.doubleTrophyChoiceNextRound = false;
+          state.noAgendaPenaltyNextRound = false;
+          state.hasPenaltyShield = false;
+        }
+        state.roundPower = pickUniquePower();
+        state.roundPenalty = pickUniquePenalty();
+        state.currentClueText = pickClueForMillionaire(getMillionaire());
+        state.turnIdx = 0;
+        state.revealed = false;
+        state.screen = 'reveal_bags';
+        render();
+      });
+    }
+
+    function renderFinalChallenge() {
+      const remaining = alivePlayers();
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5 text-center">
+          <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black">المواجهة النهائية — آخر ${remaining.length} لاعبين</span>
+          <h2 class="text-2xl sm:text-3xl font-black gold-text">التحدي النهائي الحاسم</h2>
+          <p class="text-sm text-emerald-100 leading-relaxed">
+            سيدخل <strong>جميع المتأهلين الثلاثة</strong> واحداً تلو الآخر لتبديل الحقائب سراً (كل لاعب يقدر يبدل حقيبته أو يبدل حقيبتي لاعبين آخرين أو يُبقيها كما هي). العبوا تحدياً سريعاً الآن: الفائز بالتحدي يحصل على ميزة <strong>الدور الأخير</strong>!
+          </p>
+          <div class="space-y-2 pt-2">
+            <div class="text-xs font-bold text-amber-300">من فاز بالتحدي النهائي (ليكون دوره الأخير)؟</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${remaining.map(p => `
+                <button type="button" data-final-win-id="${p.id}" class="btn-final-winner py-3 px-4 rounded-xl bg-emerald-900/80 hover:bg-amber-400 hover:text-emerald-950 border border-amber-400/40 text-base font-black transition">
+                  ${p.name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.btn-final-winner').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          Sound.reveal();
+          const winId = Number(e.currentTarget.dataset.finalWinId);
+          state.finalSwapWinnerId = winId;
+          const others = remaining.filter(p => p.id !== winId).map(p => p.id);
+          state.finalSwapOrder = [...others, winId];
+          state.turnIdx = 0;
+          state.revealed = false;
+          state.screen = 'final_swap';
+          render();
+        });
+      });
+    }
+
+    function renderFinalSwap() {
+      const remaining = alivePlayers();
+      const currentId = state.finalSwapOrder[state.turnIdx];
+      const current = state.players.find(p => p.id === currentId);
+      const totalTurns = state.finalSwapOrder.length;
+
+      if (!state.revealed) {
+        stage.innerHTML = renderPrivacyCurtain(
+          current.name,
+          `التبديل النهائي السري (${state.turnIdx + 1} من ${totalTurns})`,
+          `أنا ${current.name} — افتح قرار التبديل`,
+          () => {
+            state.revealed = true;
+            renderFinalSwap();
+          }
+        );
+        return;
+      }
+
+      const others = remaining.filter(p => p.id !== current.id);
+      const isMil = current.role === 'millionaire';
+
+      // Build all possible pair swaps among remaining players
+      const pairSwaps = [];
+      for (let i = 0; i < remaining.length; i++) {
+        for (let j = i + 1; j < remaining.length; j++) {
+          const p1 = remaining[i];
+          const p2 = remaining[j];
+          const involvesSelf = p1.id === current.id || p2.id === current.id;
+          let label = '';
+          if (involvesSelf) {
+            const other = p1.id === current.id ? p2 : p1;
+            label = `تبديل حقيبتي مع حقيبة ${other.name}`;
+          } else {
+            label = `تبديل حقيبة ${p1.name} مع حقيبة ${p2.name}`;
+          }
+          pairSwaps.push({ id1: p1.id, id2: p2.id, label, involvesSelf });
+        }
+      }
+
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 fade-in space-y-5">
+          <div class="text-center space-y-1">
+            <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">دور ${state.turnIdx + 1} من ${totalTurns}</span>
+            <h2 class="text-2xl font-black text-white">${current.name}، حقيبتك الحالية: <span class="${isMil ? 'text-amber-300' : 'text-emerald-300'}">${isMil ? 'المليون دولار!' : 'فارغة'}</span></h2>
+            <p class="text-sm text-emerald-100">اختر قرارك السري: أبقِ الحقائب كما هي، أو بدّل حقيبتك أو حقيبتي لاعبين آخرين:</p>
+          </div>
+          <div class="space-y-2.5">
+            <button id="btnKeepBag" type="button" class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-400/40 text-white font-bold text-sm">
+              الإبقاء على الحقائب كما هي (بدون تبديل)
+            </button>
+            ${pairSwaps.map(sw => `
+              <button type="button" data-swap-a="${sw.id1}" data-swap-b="${sw.id2}" class="btn-do-swap w-full py-3 rounded-xl ${sw.involvesSelf ? 'bg-amber-500/20 border-amber-400/40 text-amber-200' : 'bg-purple-500/20 border-purple-400/40 text-purple-200'} hover:bg-amber-400 hover:text-emerald-950 border font-bold text-sm transition">
+                ${sw.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const advanceFinalSwap = () => {
+        Sound.click();
+        state.revealed = false;
+        if (state.turnIdx + 1 < state.finalSwapOrder.length) {
+          state.turnIdx++;
+          renderFinalSwap();
+        } else {
+          state.finalWinner = getMillionaire();
+          state.screen = 'game_over';
+          render();
+        }
+      };
+
+      document.getElementById('btnKeepBag').addEventListener('click', advanceFinalSwap);
+
+      document.querySelectorAll('.btn-do-swap').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idA = Number(e.currentTarget.dataset.swapA);
+          const idB = Number(e.currentTarget.dataset.swapB);
+          const pA = state.players.find(p => p.id === idA);
+          const pB = state.players.find(p => p.id === idB);
+          const tempRole = pA.role;
+          pA.role = pB.role;
+          pB.role = tempRole;
+          advanceFinalSwap();
+        });
+      });
+    }
+
+    function renderGameOver() {
+      Sound.win();
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+      }
+      const champ = state.finalWinner || getMillionaire();
+      stage.innerHTML = `
+        <div class="glass-panel rounded-2xl p-8 text-center fade-in space-y-6 my-4 border-2 border-amber-400">
+          <div class="w-20 h-20 mx-auto rounded-full gold-gradient flex items-center justify-center shadow-2xl">
+            <span class="text-3xl font-black text-emerald-950">$1M</span>
+          </div>
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-amber-300 uppercase">الكشف النهائي الكبير</p>
+            <h2 class="text-3xl sm:text-4xl font-black gold-text">الفائز بالمليون دولار: ${champ.name}!</h2>
+            <p class="text-sm text-emerald-100/90">نجح في الاحتفاظ بحقيبة المليون دولار حتى اللحظة الأخيرة في قصر ستاغ!</p>
+          </div>
+          <button id="btnPlayAgain" type="button" class="px-8 py-3.5 rounded-xl btn-gold text-base">
+            لعبة جديدة بنفس اللاعبين
+          </button>
+        </div>
+      `;
+
+      document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        Sound.click();
+        state.round = 1;
+        state.usedClueKeys = {};
+        state.votes = {};
+        state.specialCardAwardedInGame = false;
+        state.heldSpecialCard = null;
+        state.cancelMillionairePowerThisRound = false;
+        state.revoteRound = false;
+        state.revoteCandidates = [];
+        state.lastTrophyOutcome = null;
+        state.millionaireChangedAgendaOnce = false;
+        state.forceEasyAgendaNext = false;
+        state.blockFactClueNext = false;
+        state.cancelTrophyNextRound = false;
+        state.doubleClueNextRound = false;
+        state.doubleTrophyChoiceNextRound = false;
+        state.noAgendaPenaltyNextRound = false;
+        state.hasPenaltyShield = false;
+        state.powerTargetId = null;
+        state.hostNoticeNextRound = '';
+        state.pendingRevealVoters = null;
+        state.screen = 'setup';
+        render();
+      });
+    }
+
+    // =========================================================================
+    // Global Header Controls
+    // =========================================================================
+    const rulesModal = document.getElementById('rulesModal');
+    document.getElementById('btnRules').addEventListener('click', () => {
+      Sound.click();
+      rulesModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseRules').addEventListener('click', () => {
+      Sound.click();
+      rulesModal.classList.add('hidden');
+    });
+    document.getElementById('btnCloseRulesBottom').addEventListener('click', () => {
+      Sound.click();
+      rulesModal.classList.add('hidden');
+    });
+    document.getElementById('btnMute').addEventListener('click', (e) => {
+      Sound.muted = !Sound.muted;
+      e.currentTarget.textContent = Sound.muted ? 'الصوت: صامت' : 'الصوت: شغال';
+      if (Sound.muted) {
+        Sound.stopTension();
+      } else {
+        Sound.click();
+        if ((state.screen === 'discussion' || state.screen === 'pre_challenge_discussion') && state.timerRunning) Sound.startTension();
+      }
+    });
+
+    // Boot
+    render();
+  </script>
+</body>
+</html>
